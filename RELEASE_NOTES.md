@@ -6,6 +6,12 @@ If you are reading this in the browser, then you can quickly jump to specific ve
 
 ## 6.0.0 (under development)
 
+### UI test harness no longer requires the IDE application bundle when a custom application is configured
+
+Previously `tycho-surefire-plugin` always added a requirement on the `org.eclipse.ui.ide.application` bundle to the test runtime when `useUIHarness` was enabled, even if a custom `application` was configured.
+This made it impossible to run UI tests against RCP applications whose target platform does not contain the Eclipse IDE bundles.
+The `org.eclipse.ui.ide.application` bundle is now only required if no `application` is configured and the default application `org.eclipse.ui.ide.workbench` is used, otherwise only `org.eclipse.ui.workbench` is required.
+
 ### Java 25 required to run Tycho build
 
 Tycho now requires to run with Java 25, in line with the Eclipse Platform requiring Java 25 starting with the 2026-12 release.
