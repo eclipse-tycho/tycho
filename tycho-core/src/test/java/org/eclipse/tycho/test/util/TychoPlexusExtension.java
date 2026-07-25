@@ -43,6 +43,7 @@ public class TychoPlexusExtension extends PlexusExtension {
     protected void customizeContainerConfiguration(ContainerConfiguration configuration) {
         configuration.setAutoWiring(true);
         configuration.setClassPathScanning(PlexusConstants.SCANNING_INDEX);
+        configuration.setJSR250Lifecycle(true);
     }
 
     /**

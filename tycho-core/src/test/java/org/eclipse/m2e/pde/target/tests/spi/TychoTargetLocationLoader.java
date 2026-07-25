@@ -264,7 +264,7 @@ public class TychoTargetLocationLoader implements TargetLocationLoader {
         public PlexusContainer createContainer(File tempDir)
                 throws PlexusContainerException, ComponentLookupException, SettingsBuildingException {
             ContainerConfiguration configuration = new DefaultContainerConfiguration().setName("target-location")
-                    .setAutoWiring(true).setClassPathScanning(PlexusConstants.SCANNING_INDEX);
+                    .setAutoWiring(true).setClassPathScanning(PlexusConstants.SCANNING_INDEX).setJSR250Lifecycle(true);
             PlexusContainer container = new DefaultPlexusContainer(configuration);
             LegacySupport legacySupport = container.lookup(LegacySupport.class);
             @SuppressWarnings("deprecation")
