@@ -21,12 +21,14 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import javax.inject.Inject;
+import javax.inject.Named;
+import javax.inject.Singleton;
+
 import org.apache.maven.execution.MavenSession;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
 import org.apache.maven.project.MavenProject;
-import org.codehaus.plexus.component.annotations.Component;
-import org.codehaus.plexus.component.annotations.Requirement;
 import org.eclipse.equinox.p2.metadata.IInstallableUnit;
 import org.eclipse.tycho.ArtifactDescriptor;
 import org.eclipse.tycho.DependencyArtifacts;
@@ -48,7 +50,8 @@ import org.eclipse.tycho.repository.registry.facade.ReactorRepositoryManager;
 /**
  * Tool to obtain the list of p2 repositories that contain the dependencies of a module.
  */
-@Component(role = RepositoryReferenceTool.class)
+@Named
+@Singleton
 public class RepositoryReferenceTool {
     /**
      * Option to indicate that the publisher results of the given module shall be included in the
@@ -62,16 +65,17 @@ public class RepositoryReferenceTool {
      */
     public static final int REPOSITORIES_SKIP_SOURCE_BUNDLE_DOWNLOAD = 2;
 
-    @Requirement(hint = "p2")
+    @Inject
+    @Named("p2")
     private DependencyResolver dependencyResolver;
 
-    @Requirement
+    @Inject
     private MetadataSerializable serializer;
 
-    @Requirement
+    @Inject
     private TychoProjectManager projectManager;
 
-    @Requirement
+    @Inject
     private ReactorRepositoryManager repositoryManager;
 
     /**
