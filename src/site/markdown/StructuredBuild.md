@@ -88,3 +88,57 @@ Tycho however can derive most of the information from other already existing fil
 ```
 
 - You can now run your build with `mvn verify`.
+
+## Where a pomless module looks for its parent
+
+A pomless module has no `pom.xml` in which a `<parent>` could be declared, so Tycho derives the parent from the file system.
+By default it uses the directory one level up (`..`), which is what a structured layout provides.
+
+If the parent is somewhere else, set the property `tycho.pomless.parent` in the `build.properties` of the module.
+The value may point to a directory or directly to a POM file, and it is resolved relative to the module directory:
+
+```properties
+bin.includes = META-INF/,.
+source.. = src/
+tycho.pomless.parent = ../../releng/parent
+```
+
+The same property can be set as a [user property](https://maven.apache.org/ref/4-LATEST/configuring.html) to change the default for every module of the build, for example in `.mvn/maven.config`:
+
+```properties
+-Dtycho.pomless.parent=../../releng/parent
+```
+
+Absolute values are used as they are, which is useful if the modules are not all at the same depth, for example because they come from Git submodules or from a flat layout.
+Combined with `${maven.multiModuleProjectDirectory}`, which Maven sets to the directory containing the `.mvn` folder, every module of the build resolves the root POM as its parent, no matter how deeply it is nested:
+
+```properties
+-Dtycho.pomless.parent=${maven.multiModuleProjectDirectory}
+```
+
+Note that this also bypasses any intermediate aggregator as a parent, so use it for layouts where the root POM is meant to be the parent of every module.
+A `build.properties` entry always wins over the user property, so individual modules can still opt out.
+
+## Group and artifact ids of pomless modules
+
+The group id of a pomless module is inherited from its parent.
+The artifact id depends on the kind of module:
+
+| Module | Artifact id |
+|---|---|
+| Bundle | `Bundle-SymbolicName` of the manifest |
+| Feature | `id` of `feature.xml` |
+| Single product | `uid` of the product file |
+| Several products in one folder | folder name |
+| Update site (`category.xml`) | folder name, with `.eclipse-repository` appended if missing |
+| Target definition | file name without `.target` |
+| Aggregator | folder name |
+
+Both can be overridden in the `build.properties` of the module:
+
+```properties
+pom.model.groupId = my.group.id
+pom.model.artifactId = my.artifact.id
+```
+
+Further model values and Maven properties can be set the same way, see [Define Properties](https://github.com/eclipse-tycho/tycho/wiki/Tycho-Pomless#define-properties) in the Tycho Pomless wiki page.
