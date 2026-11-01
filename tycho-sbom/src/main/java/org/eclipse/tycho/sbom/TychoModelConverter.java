@@ -23,6 +23,7 @@ import java.util.function.Supplier;
 import javax.annotation.Priority;
 import javax.inject.Inject;
 import javax.inject.Named;
+import javax.inject.Provider;
 import javax.inject.Singleton;
 
 import org.apache.maven.RepositoryUtils;
@@ -88,7 +89,7 @@ public class TychoModelConverter extends DefaultModelConverter {
 	private TychoProjectManager projectManager;
 
 	@Inject
-	private TychoReactorReader reactorReader;
+	private Provider<TychoReactorReader> reactorReader;
 
 	@Inject
 	private LegacySupport legacySupport;
@@ -137,10 +138,10 @@ public class TychoModelConverter extends DefaultModelConverter {
 	private String generatePackageUrl(Artifact artifact, boolean withVersion, boolean withClassifier,
 			Supplier<String> fallback) {
 		TychoSBOMConfiguration sbomConfig = getOrCreateCurrentProjectConfiguration();
-		if (sbomConfig.getIncludedPackagingTypes().contains(reactorReader.getPackagingType(artifact))) {
+		if (sbomConfig.getIncludedPackagingTypes().contains(reactorReader.get().getPackagingType(artifact))) {
 			ArtifactKey artifactKey = getQualifiedArtifactKey(artifact);
 			IArtifactKey p2artifactKey = ArtifactTypeHelper.toP2ArtifactKey(artifactKey);
-			boolean isReactorProject = reactorReader.getTychoReactorProject(artifact).isPresent();
+			boolean isReactorProject = reactorReader.get().getTychoReactorProject(artifact).isPresent();
 			if (p2artifactKey != null) {
 				String p2purl = generateP2PackageUrl(p2artifactKey, withVersion, withClassifier, isReactorProject);
 				if (p2purl != null) {
@@ -265,7 +266,7 @@ public class TychoModelConverter extends DefaultModelConverter {
 	private ArtifactKey getQualifiedArtifactKey(Artifact artifact) {
 		String expandedVersion = artifact.getVersion();
 
-		MavenProject mavenProject = reactorReader.getTychoReactorProject(artifact).orElse(null);
+		MavenProject mavenProject = reactorReader.get().getTychoReactorProject(artifact).orElse(null);
 		if (mavenProject != null) {
 			ReactorProject reactorProject = DefaultReactorProject.adapt(mavenProject);
 			if (reactorProject != null) {
@@ -275,7 +276,7 @@ public class TychoModelConverter extends DefaultModelConverter {
 			}
 		}
 
-		String type = reactorReader.getPackagingType(artifact);
+		String type = reactorReader.get().getPackagingType(artifact);
 		return new DefaultArtifactKey(type, artifact.getArtifactId(), expandedVersion);
 	}
 

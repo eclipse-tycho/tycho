@@ -127,6 +127,15 @@ public class TargetDefinitionResolverService {
         }
     }
 
+    /**
+     * Clears the resolved target definitions. Must be called when the build ends, so that the next
+     * build in the same JVM (e.g. the Maven Daemon) resolves them again, with its own variables and
+     * the current content of the repositories.
+     */
+    public void clearCache() {
+        resolutionCache.clear();
+    }
+
     // setter for DS
     public void setMavenContext(MavenContext mavenContext) {
         this.mavenContext = mavenContext;

@@ -97,6 +97,16 @@ public class DefaultTargetPlatformFactory implements TargetPlatformFactory {
         return impl;
     }
 
+    /**
+     * Clears the local repositories of the build. Must be called when the build ends, so that the
+     * next build in the same JVM (e.g. the Maven Daemon) uses its own local repository.
+     */
+    public synchronized void clearCache() {
+        impl = null;
+        localMetadataRepository = null;
+        localArtifactRepository = null;
+    }
+
     private synchronized LocalMetadataRepository getLocalMetadataRepository(MavenContext context,
             LocalRepositoryP2Indices localRepoIndices) {
         if (localMetadataRepository == null) {

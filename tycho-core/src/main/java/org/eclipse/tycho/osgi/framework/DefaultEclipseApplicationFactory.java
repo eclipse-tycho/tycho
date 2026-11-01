@@ -23,9 +23,8 @@ import java.util.stream.Collectors;
 
 import javax.inject.Inject;
 import javax.inject.Named;
+import javax.inject.Singleton;
 
-import org.apache.maven.SessionScoped;
-import org.apache.maven.execution.MavenSession;
 import org.apache.maven.project.MavenProject;
 import org.apache.maven.toolchain.ToolchainManager;
 import org.codehaus.plexus.logging.Logger;
@@ -45,10 +44,11 @@ import org.eclipse.tycho.core.resolver.shared.IncludeSourceMode;
 import org.eclipse.tycho.core.resolver.shared.ReferencedRepositoryMode;
 import org.eclipse.tycho.p2.target.facade.TargetPlatformConfigurationStub;
 import org.eclipse.tycho.p2.target.facade.TargetPlatformFactory;
+import org.eclipse.tycho.p2maven.helper.MavenSessionHelper;
 import org.eclipse.tycho.p2maven.tmp.BundlesAction;
 
 @Named
-@SessionScoped
+@Singleton
 public class DefaultEclipseApplicationFactory implements EclipseApplicationFactory {
 
     @Inject
@@ -63,12 +63,8 @@ public class DefaultEclipseApplicationFactory implements EclipseApplicationFacto
     @Inject
     private Logger logger;
 
-    private MavenSession mavenSession;
-
     @Inject
-    public DefaultEclipseApplicationFactory(MavenSession mavenSession) {
-        this.mavenSession = mavenSession;
-    }
+    private MavenSessionHelper sessionHelper;
 
     @Override
     public EclipseApplication createEclipseApplication(MavenRepositoryLocation repositoryLocation, String name) {
@@ -78,8 +74,9 @@ public class DefaultEclipseApplicationFactory implements EclipseApplicationFacto
     @Override
     public EclipseApplication createEclipseApplication(TargetPlatform targetPlatform, String name) {
         P2Resolver resolver = createResolver();
-        EclipseApplication application = new EclipseApplication(name, resolver, targetPlatform, logger, mavenSession
-                .getAllProjects().stream().collect(Collectors.toMap(MavenProject::getBasedir, Function.identity())));
+        EclipseApplication application = new EclipseApplication(name, resolver, targetPlatform, logger,
+                sessionHelper.getSession().getAllProjects().stream()
+                        .collect(Collectors.toMap(MavenProject::getBasedir, Function.identity())));
         //add the bare minimum required ...
         application.addBundle(Bundles.BUNDLE_CORE);
         application.addBundle(Bundles.BUNDLE_SCR);
@@ -105,7 +102,7 @@ public class DefaultEclipseApplicationFactory implements EclipseApplicationFacto
         }
         int javaVersion = Runtime.version().feature();
         ExecutionEnvironmentConfiguration eeConfiguration = new ExecutionEnvironmentConfigurationImpl(logger, false,
-                toolchainManager, mavenSession);
+                toolchainManager, sessionHelper.getSession());
         eeConfiguration.setProfileConfiguration("JavaSE-" + javaVersion, "tycho-eclipse-application-resolver");
         TargetPlatform targetPlatform = platformFactory.createTargetPlatform(tpConfiguration, eeConfiguration, null);
         return targetPlatform;

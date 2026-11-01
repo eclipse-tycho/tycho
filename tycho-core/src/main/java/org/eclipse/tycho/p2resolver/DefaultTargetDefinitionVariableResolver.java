@@ -19,17 +19,18 @@ import java.util.regex.Pattern;
 
 import javax.inject.Inject;
 import javax.inject.Named;
+import javax.inject.Singleton;
 
-import org.apache.maven.SessionScoped;
 import org.apache.maven.execution.MavenSession;
 import org.apache.maven.project.MavenProject;
 import org.codehaus.plexus.logging.Logger;
 import org.eclipse.tycho.ReactorProject;
 import org.eclipse.tycho.core.osgitools.DefaultReactorProject;
 import org.eclipse.tycho.core.shared.MavenContext;
+import org.eclipse.tycho.p2maven.helper.MavenSessionHelper;
 
 @Named
-@SessionScoped
+@Singleton
 public class DefaultTargetDefinitionVariableResolver implements TargetDefinitionVariableResolver {
 
     private static final Pattern SYSTEM_PROPERTY_PATTERN = createVariablePatternArgument("system_property");
@@ -40,11 +41,10 @@ public class DefaultTargetDefinitionVariableResolver implements TargetDefinition
     private MavenContext mavenContext;
     @Inject
     private Logger logger;
-    private MavenSession mavenSession;
-
     @Inject
-    public DefaultTargetDefinitionVariableResolver(MavenSession mavenSession) {
-        this.mavenSession = mavenSession;
+    private MavenSessionHelper sessionHelper;
+
+    public DefaultTargetDefinitionVariableResolver() {
     }
 
     /** for tests */
@@ -102,6 +102,7 @@ public class DefaultTargetDefinitionVariableResolver implements TargetDefinition
     }
 
     private Iterable<ReactorProject> projects() {
+        MavenSession mavenSession = sessionHelper != null ? sessionHelper.getSession() : null;
         if (mavenSession != null) {
             List<MavenProject> projects = mavenSession.getAllProjects();
             if (projects != null) {

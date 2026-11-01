@@ -14,15 +14,14 @@ package org.eclipse.tycho.p2maven.transport;
 
 import java.io.File;
 
-import javax.annotation.PostConstruct;
 import javax.inject.Inject;
 import javax.inject.Named;
 import javax.inject.Singleton;
 
 import org.apache.maven.execution.MavenSession;
-import org.apache.maven.plugin.LegacySupport;
 import org.eclipse.aether.transfer.TransferListener;
 import org.eclipse.tycho.TychoConstants;
+import org.eclipse.tycho.p2maven.helper.MavenSessionHelper;
 
 @Named
 @Singleton
@@ -30,36 +29,27 @@ public class DefaultTransportCacheConfig implements TransportCacheConfig {
 
 	private static final boolean DEBUG_REQUESTS = Boolean.getBoolean("tycho.p2.transport.debug");
 
-	private boolean offline;
-	private boolean update;
-	private boolean interactive;
-
 	@Inject
-	private LegacySupport legacySupport;
-	private File cacheLocation;
+	private MavenSessionHelper sessionHelper;
 
-	@PostConstruct
-	public void initialize() {
-		File repoDir;
-		MavenSession session = legacySupport.getSession();
-		if (session == null) {
-			repoDir = TychoConstants.DEFAULT_USER_LOCALREPOSITORY;
-			offline = false;
-			update = false;
-			interactive = false;
-		} else {
-			offline = session.isOffline();
-			repoDir = new File(session.getLocalRepository().getBasedir());
-			update = session.getRequest().isUpdateSnapshots();
-			interactive = session.getRequest().isInteractiveMode() && showTransferProgress(session);
-		}
-		String property = System.getProperty("tycho.p2.transport.cache");
-		if (property == null || property.isBlank()) {
-			cacheLocation = new File(repoDir, ".cache/tycho");
-		} else {
-			cacheLocation = new File(property);
-		}
-		cacheLocation.mkdirs();
+	private volatile File createdCacheLocation;
+
+	@Override
+	public boolean isOffline() {
+		MavenSession session = sessionHelper.getSession();
+		return session != null && session.isOffline();
+	}
+
+	@Override
+	public boolean isUpdate() {
+		MavenSession session = sessionHelper.getSession();
+		return session != null && session.getRequest().isUpdateSnapshots();
+	}
+
+	@Override
+	public boolean isInteractive() {
+		MavenSession session = sessionHelper.getSession();
+		return session != null && session.getRequest().isInteractiveMode() && showTransferProgress(session);
 	}
 
 	private boolean showTransferProgress(MavenSession session) {
@@ -71,23 +61,27 @@ public class DefaultTransportCacheConfig implements TransportCacheConfig {
 	}
 
 	@Override
-	public boolean isOffline() {
-		return offline;
-	}
-
-	@Override
-	public boolean isUpdate() {
-		return update;
-	}
-
-	@Override
-	public boolean isInteractive() {
-		return interactive;
-	}
-
-	@Override
 	public File getCacheLocation() {
+		File cacheLocation;
+		String property = System.getProperty("tycho.p2.transport.cache");
+		if (property == null || property.isBlank()) {
+			cacheLocation = new File(getLocalRepository(), ".cache/tycho");
+		} else {
+			cacheLocation = new File(property);
+		}
+		if (!cacheLocation.equals(createdCacheLocation)) {
+			cacheLocation.mkdirs();
+			createdCacheLocation = cacheLocation;
+		}
 		return cacheLocation;
+	}
+
+	private File getLocalRepository() {
+		MavenSession session = sessionHelper.getSession();
+		if (session == null) {
+			return TychoConstants.DEFAULT_USER_LOCALREPOSITORY;
+		}
+		return new File(session.getLocalRepository().getBasedir());
 	}
 
 	@Override

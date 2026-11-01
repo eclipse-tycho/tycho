@@ -93,6 +93,17 @@ public class LocalRepositoryP2IndicesImpl implements LocalRepositoryP2Indices {
         index.save();
     }
 
+    /**
+     * Clears the local repository of the build. Must be called when the build ends, so that the next
+     * build in the same JVM (e.g. the Maven Daemon) uses its own local repository.
+     */
+    public synchronized void clearCache() {
+        localRepositoryRoot = null;
+        initialized = false;
+        artifactsIndex = null;
+        metadataIndex = null;
+    }
+
     public File getLocalRepositoryRoot() {
         if (localRepositoryRoot == null) {
             localRepositoryRoot = mavenContext.getLocalRepositoryRoot();

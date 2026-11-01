@@ -391,6 +391,14 @@ public final class TargetDefinitionFile implements TargetDefinition {
 		}
 	}
 
+	/**
+	 * Clears the parsed target definition files. Must be called when the build ends, so that the
+	 * next build in the same JVM (e.g. the Maven Daemon) reads them again.
+	 */
+	public static void clearCache() {
+		FILE_CACHE.clear();
+	}
+
 	private static String getOrigin(URI uri) {
 		if (isDataUrl(uri)) {
 			return "<embedded>";

@@ -33,7 +33,6 @@ import org.apache.maven.artifact.handler.ArtifactHandler;
 import org.apache.maven.artifact.handler.manager.ArtifactHandlerManager;
 import org.apache.maven.execution.MavenExecutionRequest;
 import org.apache.maven.execution.MavenSession;
-import org.apache.maven.plugin.LegacySupport;
 import org.apache.maven.project.MavenProject;
 import org.eclipse.tycho.MavenRepositoryLocation;
 import org.eclipse.tycho.ReactorProject;
@@ -41,6 +40,7 @@ import org.eclipse.tycho.TychoConstants;
 import org.eclipse.tycho.core.osgitools.DefaultReactorProject;
 import org.eclipse.tycho.core.shared.MavenContext;
 import org.eclipse.tycho.core.shared.MavenLogger;
+import org.eclipse.tycho.p2maven.helper.MavenSessionHelper;
 import org.eclipse.tycho.p2maven.repository.P2ArtifactRepositoryLayout;
 
 @Named
@@ -50,7 +50,7 @@ public class DefaultMavenContext implements MavenContext {
     @Inject
     ArtifactHandlerManager artifactHandlerManager;
     @Inject
-    LegacySupport legacySupport;
+    MavenSessionHelper sessionHelper;
 
     @Inject
     @Named(FilteringMavenLogger.HINT)
@@ -154,12 +154,26 @@ public class DefaultMavenContext implements MavenContext {
         return projects;
     }
 
+    /**
+     * Clears the values cached during the build. Must be called when the build ends, so that the
+     * next build in the same JVM (e.g. the Maven Daemon) reads them from its own session.
+     */
+    public void clearCache() {
+        globalProps = null;
+        repositoryLocations = null;
+        checksumPolicy = null;
+        updateSnapshots = null;
+        repoDir = null;
+        projects = null;
+        isOffline = null;
+    }
+
     private Optional<MavenSession> getSession() {
-        if (legacySupport == null) {
-            mavenLogger.warn("Legacy support not available");
+        if (sessionHelper == null) {
+            mavenLogger.warn("Session helper not available");
             return Optional.empty();
         }
-        MavenSession session = legacySupport.getSession();
+        MavenSession session = sessionHelper.getSession();
         if (session == null) {
             if (mavenLogger.isDebugEnabled()) {
                 Thread.dumpStack();
