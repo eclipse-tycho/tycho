@@ -1,3 +1,8 @@
+# Backports a merged pull request to the maintenance branches named by `backport-to-<branch>` labels.
+# This workflow only determines the targets, the work for each target is done by backport-target.yml,
+# see there for the procedure and the security model.
+name: Backport
+
 on:
   pull_request_target:
     types: ["labeled", "closed"]
@@ -5,32 +10,44 @@ on:
 permissions:
   contents: read
 
-jobs:
-  backport:
-    name: Backport PR
-    runs-on: ubuntu-latest
-    if: |
-      github.event.pull_request.merged == true
-      && contains(github.event.pull_request.labels.*.name, 'backport-to-tycho-5.0.x')
-      && (
-        (github.event.action == 'labeled' && github.event.label.name == 'backport-to-tycho-5.0.x')
-        || (github.event.action == 'closed')
-      )
-    permissions:
-      pull-requests: write
-      contents: write
-    steps:
-      - name: Backport Action
-        uses: sqren/backport-github-action@8a6c0381851f43f9f1fddc7303f0e9015eb57b62 # v12.0.4
-        with:
-          github_token: ${{ secrets.TYCHO_SITE_PAT }}
-          auto_backport_label_prefix: backport-to-
-          add_original_reviewers: true
+concurrency:
+  group: backport-${{ github.event.pull_request.number }}-${{ github.event.label.name || 'closed' }}
+  cancel-in-progress: false
 
-      - name: Info log
-        if: ${{ success() }}
-        run: cat ~/.backport/backport.info.log
-        
-      - name: Debug log
-        if: ${{ failure() }}
-        run: cat ~/.backport/backport.debug.log
+jobs:
+  targets:
+    name: Determine targets
+    runs-on: ubuntu-latest
+    if: github.event.pull_request.merged == true
+    outputs:
+      matrix: ${{ steps.targets.outputs.matrix }}
+    steps:
+      - id: targets
+        env:
+          ACTION: ${{ github.event.action }}
+          EVENT_LABEL: ${{ github.event.label.name }}
+          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: |
+          if [ "$ACTION" = "labeled" ]; then
+            labels=$(jq -cn --arg l "$EVENT_LABEL" '[$l]')
+          else
+            labels="$LABELS"
+          fi
+          matrix=$(jq -c '[.[] | select(startswith("backport-to-")) | ltrimstr("backport-to-")]' <<< "$labels")
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+
+  backport:
+    name: Backport to ${{ matrix.target }}
+    needs: targets
+    if: needs.targets.outputs.matrix != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ${{ fromJSON(needs.targets.outputs.matrix) }}
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: ./.github/workflows/backport-target.yml
+    with:
+      target: ${{ matrix.target }}
+    secrets: inherit
