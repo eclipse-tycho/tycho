@@ -129,4 +129,10 @@ public class CompilerClasspathEntryTest extends AbstractTychoIntegrationTest {
 				lines.stream().anyMatch(s -> s.contains("org.eclipse.jdt.annotation")));
 	}
 
+	@Test
+	public void testIgnoreOptionalProblems() throws Exception {
+		Verifier verifier = getVerifier("compiler.ignoreWarnings", false, true);
+		verifier.executeGoal("compile");
+		verifier.verifyErrorFreeLog();
+	}
 }
