@@ -82,8 +82,7 @@ public class OsgiTestCompilerMojo extends AbstractOsgiCompilerMojo {
     private Stream<File> getSourceFolders() throws MojoExecutionException {
         return getEclipsePluginProject().getClasspathEntries().stream()
                 .filter(SourceFolderClasspathEntry.class::isInstance).map(SourceFolderClasspathEntry.class::cast)
-                .filter(e -> Boolean.parseBoolean(e.getAttributes().get("test")))
-                .map(SourceFolderClasspathEntry::getSourcePath);
+                .filter(SourceFolderClasspathEntry::isTest).map(SourceFolderClasspathEntry::getSourcePath);
     }
 
     @Override
