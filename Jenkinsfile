@@ -27,7 +27,7 @@ pipeline {
 	stages {
 		stage('Build') {
 			steps {
-				sh 'mvn --batch-mode -U -V -e clean install site site:stage -Pits -Dmaven.repo.local=$WORKSPACE/.m2/repository'
+				sh 'mvn --batch-mode -U -V -e clean install site site:stage -Pits -Dmaven.repo.local=$WORKSPACE/.m2/repository -Dtycho.testSettings=$HOME/.m2/settings.xml'
 			}
 			post {
 				always {
