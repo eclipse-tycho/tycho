@@ -16,14 +16,22 @@ import java.util.Collection;
 import java.util.List;
 
 import org.apache.commons.io.FileUtils;
+import org.apache.maven.bridge.MavenRepositorySystem;
 import org.apache.maven.execution.DefaultMavenExecutionRequestPopulator;
+import org.apache.maven.execution.MavenExecutionRequest;
 import org.apache.maven.execution.MavenExecutionRequestPopulationException;
 import org.apache.maven.execution.MavenSession;
 import org.apache.maven.plugin.LegacySupport;
 import org.apache.maven.plugin.testing.AbstractMojoTestCase;
 import org.apache.maven.project.MavenProject;
+import org.apache.maven.settings.Mirror;
+import org.apache.maven.settings.Settings;
+import org.apache.maven.settings.building.DefaultSettingsBuildingRequest;
+import org.apache.maven.settings.building.SettingsBuilder;
 import org.codehaus.plexus.PlexusContainerException;
 import org.codehaus.plexus.component.repository.exception.ComponentLookupException;
+import org.eclipse.aether.DefaultRepositorySystemSession;
+import org.eclipse.aether.util.repository.DefaultMirrorSelector;
 import org.eclipse.tycho.MavenArtifactRepositoryReference;
 import org.eclipse.tycho.core.DependencyResolutionException;
 import org.eclipse.tycho.core.MavenDependenciesResolver;
@@ -34,13 +42,21 @@ public class MavenDependenciesResolverTest extends AbstractMojoTestCase {
 
     @Test
     public void testResolveCommonsIO() throws DependencyResolutionException, PlexusContainerException,
-            ComponentLookupException, MavenExecutionRequestPopulationException, IOException {
+            ComponentLookupException, MavenExecutionRequestPopulationException, IOException, Exception {
         MavenSession session = newMavenSession(new MavenProject());
         File localRepo = Files.createTempDirectory("testResolveCommonsIO").toFile();
-        session.getRequest().setLocalRepositoryPath(localRepo);
+        MavenExecutionRequest request = session.getRequest();
         DefaultMavenExecutionRequestPopulator populator = getContainer()
                 .lookup(DefaultMavenExecutionRequestPopulator.class);
-        populator.populateDefaults(session.getRequest());
+        // honor the settings of the environment (e.g. a mirror of Maven Central on CI)
+        populator.populateFromSettings(request, loadSettings());
+        // set after the settings, so a <localRepository> there does not override it
+        request.setLocalRepositoryPath(localRepo);
+        populator.populateDefaults(request);
+        getContainer().lookup(MavenRepositorySystem.class).injectMirror(request.getRemoteRepositories(),
+                request.getMirrors());
+        ((DefaultRepositorySystemSession) session.getRepositorySession())
+                .setMirrorSelector(createMirrorSelector(request.getMirrors()));
         getContainer().lookup(LegacySupport.class).setSession(session);
         MavenDependenciesResolverConfigurer resolver = (MavenDependenciesResolverConfigurer) getContainer()
                 .lookup(MavenDependenciesResolver.class);
@@ -63,5 +79,29 @@ public class MavenDependenciesResolverTest extends AbstractMojoTestCase {
                 session);
         assertEquals(deps.toString(), 1, deps.size());
         FileUtils.deleteDirectory(localRepo);
+    }
+
+    /**
+     * Loads the settings Maven itself would use: the global settings of the Maven installation
+     * (if <code>maven.home</code> is known) and the user settings.
+     */
+    private Settings loadSettings() throws Exception {
+        DefaultSettingsBuildingRequest settingsRequest = new DefaultSettingsBuildingRequest();
+        settingsRequest.setSystemProperties(System.getProperties());
+        String mavenHome = System.getProperty("maven.home");
+        if (mavenHome != null) {
+            settingsRequest.setGlobalSettingsFile(new File(mavenHome, "conf/settings.xml"));
+        }
+        settingsRequest.setUserSettingsFile(new File(System.getProperty("user.home"), ".m2/settings.xml"));
+        return getContainer().lookup(SettingsBuilder.class).build(settingsRequest).getEffectiveSettings();
+    }
+
+    private static DefaultMirrorSelector createMirrorSelector(List<Mirror> mirrors) {
+        DefaultMirrorSelector selector = new DefaultMirrorSelector();
+        for (Mirror mirror : mirrors) {
+            selector.add(mirror.getId(), mirror.getUrl(), mirror.getLayout(), false, mirror.isBlocked(),
+                    mirror.getMirrorOf(), mirror.getMirrorOfLayouts());
+        }
+        return selector;
     }
 }
