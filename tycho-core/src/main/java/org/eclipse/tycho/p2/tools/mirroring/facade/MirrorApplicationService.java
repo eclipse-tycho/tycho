@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2010, 2022 SAP SE and others.
+ * Copyright (c) 2010, 2026 SAP SE and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -135,8 +135,10 @@ public interface MirrorApplicationService {
      * @param repository
      *            the local artifact repository to modify
      * @param mavenRepositories
-     *            the maven repositories to consider
+     *            the maven repositories to consider, in order: the key is the location written into
+     *            the mapping rules, the value the location used to check whether an artifact is
+     *            available there, e.g. a mirror of that repository from the Maven settings
      * @throws FacadeException
      */
-    void addMavenMappingRules(File repository, URI[] mavenRepositories) throws FacadeException;
+    void addMavenMappingRules(File repository, Map<URI, URI> mavenRepositories) throws FacadeException;
 }
