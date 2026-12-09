@@ -25,6 +25,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
@@ -410,6 +411,8 @@ public class MirrorApplicationServiceImpl implements MirrorApplicationService {
         for (String[] rule : repo.getRules()) {
             rules.add(new MappingRule(rule[0], rule[1]));
         }
+        // repositories that could not be reached are not asked again for further artifacts
+        Set<URI> unreachable = new HashSet<>();
         for (IArtifactDescriptor artifact : repo.getDescriptors()) {
             GAV gav = RepositoryLayoutHelper.getGAV(artifact.getProperties());
             String mavenClassifier = RepositoryLayoutHelper.getClassifier(artifact.getProperties());
@@ -422,6 +425,9 @@ public class MirrorApplicationServiceImpl implements MirrorApplicationService {
                     String relativePath = RepositoryLayoutHelper.getRelativePath(gav, mavenClassifier, mavenExtension);
                     URI mavenArtifactURI = URI.create(mavenRepo.toString() + '/' + relativePath);
                     URI checkURI = URI.create(entry.getValue().toString() + '/' + relativePath);
+                    if (unreachable.contains(entry.getValue())) {
+                        continue;
+                    }
                     try {
                         URLConnection connection = checkURI.toURL().openConnection();
                         if (connection instanceof HttpURLConnection httpConnection) {
@@ -444,7 +450,11 @@ public class MirrorApplicationServiceImpl implements MirrorApplicationService {
                         logger.info(artifactKey + " remapped to " + mavenArtifactURI);
                         break;
                     } catch (IOException ex) {
-                        throw new FacadeException(ex);
+                        // e.g. an original repository behind a mirror that is not reachable from
+                        // here: the artifact then just stays in the p2 repository
+                        unreachable.add(entry.getValue());
+                        logger.warn("Can't check artifacts in " + entry.getValue() + ", they are not remapped to "
+                                + mavenRepo + ": " + ex);
                     }
                 }
             }

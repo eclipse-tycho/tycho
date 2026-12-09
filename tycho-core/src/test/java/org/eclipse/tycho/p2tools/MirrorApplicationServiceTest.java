@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2011, 2022 SAP SE and others.
+ * Copyright (c) 2011, 2026 SAP SE and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -22,7 +22,11 @@ import java.nio.file.Path;
 import java.nio.file.Files;
 import java.io.IOException;
 import java.io.File;
+import java.io.OutputStream;
+import java.net.URI;
+import java.util.LinkedHashMap;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
@@ -43,7 +47,14 @@ import org.eclipse.equinox.p2.metadata.MetadataFactory;
 import org.eclipse.equinox.p2.metadata.MetadataFactory.InstallableUnitDescription;
 import org.eclipse.equinox.p2.metadata.VersionRange;
 import org.eclipse.equinox.p2.metadata.VersionedId;
+import org.eclipse.equinox.internal.p2.artifact.repository.simple.SimpleArtifactRepository;
+import org.eclipse.equinox.internal.p2.artifact.repository.simple.SimpleArtifactRepositoryFactory;
+import org.eclipse.equinox.p2.metadata.IArtifactKey;
+import org.eclipse.equinox.p2.metadata.Version;
+import org.eclipse.equinox.p2.repository.artifact.IArtifactRepository;
 import org.eclipse.equinox.p2.repository.artifact.IArtifactRepositoryManager;
+import org.eclipse.equinox.p2.repository.artifact.spi.ArtifactDescriptor;
+import org.eclipse.tycho.TychoConstants;
 import org.eclipse.tycho.DependencySeed;
 import org.eclipse.tycho.ReactorProjectIdentities;
 import org.eclipse.tycho.TargetEnvironment;
@@ -203,6 +214,40 @@ public class MirrorApplicationServiceTest {
                 false, null);
 
         assertTrue(repoFile(destinationRepo, "plugins/org.eclipse.core.runtime_3.4.0.v20080512.jar").exists());
+    }
+
+    @Test
+    public void testMavenMappingRulesSkipUnreachableRepository() throws Exception {
+        File repository = newFolder("remap");
+        IArtifactRepositoryManager manager = container.lookup(IProvisioningAgent.class)
+                .getService(IArtifactRepositoryManager.class);
+        IArtifactRepository artifactRepository = manager.createRepository(repository.toURI(), DEFAULT_NAME,
+                IArtifactRepositoryManager.TYPE_SIMPLE_REPOSITORY, Map.of());
+        IArtifactKey key = artifactRepository.createArtifactKey("osgi.bundle", "test.bundle", Version.create("1.0.0"));
+        ArtifactDescriptor descriptor = new ArtifactDescriptor(key);
+        descriptor.setProperty(TychoConstants.PROP_GROUP_ID, "org.example");
+        descriptor.setProperty(TychoConstants.PROP_ARTIFACT_ID, "test.bundle");
+        descriptor.setProperty(TychoConstants.PROP_VERSION, "1.0.0");
+        try (OutputStream stream = artifactRepository.getOutputStream(descriptor)) {
+            stream.write(1);
+        }
+        manager.removeRepository(repository.toURI());
+
+        // nothing listens on port 1, so the first repository can't be reached
+        URI unreachable = URI.create("http://127.0.0.1:1/maven2");
+        URI available = newFolder("m2").toURI();
+        Map<URI, URI> mavenRepositories = new LinkedHashMap<>();
+        mavenRepositories.put(unreachable, unreachable);
+        mavenRepositories.put(available, available);
+        logVerifier.expectWarning("Can't check artifacts in " + unreachable);
+
+        subject.addMavenMappingRules(repository, mavenRepositories);
+
+        SimpleArtifactRepository remapped = (SimpleArtifactRepository) new SimpleArtifactRepositoryFactory()
+                .load(repository.toURI(), 0, null);
+        String expected = available + "/org/example/test.bundle/1.0.0/test.bundle-1.0.0.jar";
+        assertTrue(Arrays.stream(remapped.getRules()).anyMatch(rule -> rule[1].equals(expected)),
+                "No mapping rule to " + expected + " in " + Arrays.deepToString(remapped.getRules()));
     }
 
     public static RepositoryReferences sourceRepos(String... repoIds) {
