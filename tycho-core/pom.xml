@@ -75,6 +75,8 @@
 				<configuration>
 					<systemPropertyVariables>
 						<pde.jreProfile>none</pde.jreProfile>
+						<!-- lets tests find the global settings.xml of the running Maven -->
+						<maven.home>${maven.home}</maven.home>
 					</systemPropertyVariables>
 				</configuration>
 			</plugin>
