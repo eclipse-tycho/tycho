@@ -25,12 +25,18 @@ import javax.inject.Inject;
 import javax.inject.Named;
 import javax.inject.Singleton;
 
+import org.apache.maven.execution.MavenSession;
 import org.apache.maven.lifecycle.Lifecycle;
 import org.apache.maven.model.Build;
 import org.apache.maven.model.Model;
 import org.apache.maven.model.Plugin;
+import org.apache.maven.plugin.LegacySupport;
+import org.eclipse.aether.RepositorySystemSession;
+import org.eclipse.aether.repository.MirrorSelector;
+import org.eclipse.aether.repository.RemoteRepository;
 import org.eclipse.tycho.TychoConstants;
 import org.eclipse.tycho.bndlib.JdtProjectBuilder;
+import org.eclipse.tycho.bndlib.MavenCentralUrl;
 import org.eclipse.tycho.pomless.AbstractTychoMapping;
 import org.eclipse.tycho.pomless.NoParentPomFound;
 import org.eclipse.tycho.pomless.ParentModel;
@@ -47,6 +53,9 @@ public class BndProjectMapping extends AbstractTychoMapping {
 	private static final String TYCHO_BND_PLUGIN = "tycho-bnd-plugin";
 	@Inject
 	private Map<String, Lifecycle> lifecycles;
+
+	@Inject
+	private LegacySupport legacySupport;
 
 	@Override
 	public float getPriority() {
@@ -98,7 +107,10 @@ public class BndProjectMapping extends AbstractTychoMapping {
 	protected void initModel(Model model, Reader artifactReader, Path artifactFile) throws IOException {
 		try {
 			Workspace.setDriver(TychoConstants.DRIVER_NAME);
-			Project project = Workspace.getProject(artifactFile.getParent().toFile());
+			File projectDir = artifactFile.getParent().toFile();
+			// set up before the project is loaded, as that already fetches its buildpath
+			setMavenCentralUrl(Workspace.findWorkspace(projectDir.getParentFile()));
+			Project project = Workspace.getProject(projectDir);
 			if (project.getSubProjects().isEmpty()) {
 				model.setPackaging(getPackaging());
 			} else {
@@ -194,6 +206,29 @@ public class BndProjectMapping extends AbstractTychoMapping {
 							+ "' can not contain a bnd-project, consider moving it to an own project or place a pom.xml in the config folder to manually configure the maven execution");
 		}
 		return super.loadParent(projectRoot, fileOrFolder);
+	}
+
+	private void setMavenCentralUrl(Workspace workspace) {
+		MavenSession session = legacySupport.getSession();
+		if (workspace == null || session == null || session.getUserProperties().containsKey(MavenCentralUrl.PROPERTY)) {
+			// an explicit -Dmaven.central.url is already visible to bnd as a system property
+			return;
+		}
+		MavenCentralUrl.apply(workspace, getMavenCentralUrl(session.getRepositorySession()));
+	}
+
+	private static String getMavenCentralUrl(RepositorySystemSession repositorySession) {
+		if (repositorySession != null) {
+			MirrorSelector mirrorSelector = repositorySession.getMirrorSelector();
+			if (mirrorSelector != null) {
+				RemoteRepository mirror = mirrorSelector.getMirror(new RemoteRepository.Builder(
+						MavenCentralUrl.REPOSITORY_ID, "default", MavenCentralUrl.DEFAULT_URL).build());
+				if (mirror != null) {
+					return mirror.getUrl();
+				}
+			}
+		}
+		return MavenCentralUrl.DEFAULT_URL;
 	}
 
 	private boolean isCnfDir(Path projectRoot) {

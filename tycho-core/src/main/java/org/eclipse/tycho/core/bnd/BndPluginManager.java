@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2024 Christoph Läubrich and others.
+ * Copyright (c) 2024, 2026 Christoph Läubrich and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -18,6 +18,13 @@ import javax.inject.Inject;
 import javax.inject.Named;
 import javax.inject.Singleton;
 
+import org.apache.maven.execution.MavenSession;
+import org.apache.maven.plugin.LegacySupport;
+import org.eclipse.aether.RepositorySystemSession;
+import org.eclipse.aether.repository.MirrorSelector;
+import org.eclipse.aether.repository.RemoteRepository;
+import org.eclipse.tycho.bndlib.MavenCentralUrl;
+
 import aQute.bnd.build.Workspace;
 import aQute.bnd.service.RepositoryPlugin;
 
@@ -27,11 +34,40 @@ import aQute.bnd.service.RepositoryPlugin;
 @Named
 @Singleton
 public class BndPluginManager {
+
     @Inject
     private Map<String, RepositoryPlugin> repositoryPlugins;
 
+    @Inject
+    private LegacySupport legacySupport;
+
     public void setupWorkspace(Workspace ws) {
+        setMavenCentralUrl(ws);
         repositoryPlugins.values().forEach(ws::addBasicPlugin);
         ws.refresh();
+    }
+
+    private void setMavenCentralUrl(Workspace ws) {
+        MavenSession session = legacySupport.getSession();
+        if (session == null || session.getUserProperties().containsKey(MavenCentralUrl.PROPERTY)) {
+            // an explicit -Dmaven.central.url is already visible to bnd as a system property
+            return;
+        }
+        MavenCentralUrl.apply(ws, getMavenCentralUrl(session.getRepositorySession()));
+    }
+
+    private static String getMavenCentralUrl(RepositorySystemSession repositorySession) {
+        if (repositorySession != null) {
+            MirrorSelector mirrorSelector = repositorySession.getMirrorSelector();
+            if (mirrorSelector != null) {
+                RemoteRepository mirror = mirrorSelector.getMirror(
+                        new RemoteRepository.Builder(MavenCentralUrl.REPOSITORY_ID, "default", MavenCentralUrl.DEFAULT_URL)
+                                .build());
+                if (mirror != null) {
+                    return mirror.getUrl();
+                }
+            }
+        }
+        return MavenCentralUrl.DEFAULT_URL;
     }
 }
