@@ -12,7 +12,7 @@ testbin    = ${target-dir}/test-classes
 
 -plugin.100.central: \
     aQute.bnd.repository.maven.provider.MavenBndRepository; \
-        releaseUrl=https://repo.maven.apache.org/maven2/; \
+        releaseUrl=${def;maven.central.url;https://repo.maven.apache.org/maven2/}; \
         index=${.}/central.mvn; \
         readOnly=true; \
         name="Maven Central Bundles"
