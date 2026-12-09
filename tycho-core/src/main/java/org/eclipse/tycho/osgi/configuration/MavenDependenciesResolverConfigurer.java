@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2020, 2022 Christoph Läubrich and others.
+ * Copyright (c) 2020, 2026 Christoph Läubrich and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -90,7 +90,10 @@ public class MavenDependenciesResolverConfigurer implements MavenDependenciesRes
         MavenProject project = mavenSession.getCurrentProject();
         RepositorySystemSession repositorySession = getRepositorySession(project, mavenSession);
         
-        List<RemoteRepository> repositories = getEffectiveRepositories(project, additionalRepositories);
+        // apply mirrors, proxies and authentication of the session, as the resolver
+        // does not do so for repositories passed directly in requests
+        List<RemoteRepository> repositories = repositorySystem.newResolutionRepositories(repositorySession,
+                getEffectiveRepositories(project, additionalRepositories));
         
         try {
             if (depth == 0) {
