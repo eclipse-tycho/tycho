@@ -81,6 +81,19 @@ Your build output will look like this:
 
 You can even combine a BND Workspace and PDE bundles in a build, see [demo](https://github.com/eclipse-tycho/tycho/tree/master/demo/bnd-pde-workspace).
 
+## Maven Central Mirrors
+
+bnd does not apply the mirrors from the Maven `settings.xml`, so a `MavenBndRepository` with a fixed `releaseUrl` always downloads from Maven Central directly.
+To make it use a configured mirror, Tycho sets the workspace property `maven.central.url` to the mirror of Maven Central from the Maven settings (or to Maven Central if there is none), which can be used with a default for builds outside of Tycho, e.g. in Bndtools:
+
+```
+-plugin.100.central: \
+    aQute.bnd.repository.maven.provider.MavenBndRepository; \
+        releaseUrl=${def;maven.central.url;https://repo.maven.apache.org/maven2/}; \
+        name="Maven Central"
+```
+
+A value defined in the workspace itself or on the command line (`-Dmaven.central.url=...`) takes precedence.
 
 ## Troubleshooting
 
