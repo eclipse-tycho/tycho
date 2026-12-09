@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2023 Christoph Läubrich and others
+ * Copyright (c) 2023, 2026 Christoph Läubrich and others
  *
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License 2.0 which is available at
@@ -38,12 +38,18 @@ import org.apache.maven.plugin.LegacySupport;
 import org.apache.maven.plugin.testing.stubs.StubArtifactRepository;
 import org.apache.maven.repository.internal.MavenRepositorySystemUtils;
 import org.apache.maven.session.scope.internal.SessionScope;
+import org.apache.maven.settings.Mirror;
+import org.apache.maven.settings.Settings;
+import org.apache.maven.settings.building.DefaultSettingsBuildingRequest;
+import org.apache.maven.settings.building.SettingsBuilder;
+import org.apache.maven.settings.building.SettingsBuildingException;
 import org.codehaus.plexus.PlexusContainer;
 import org.codehaus.plexus.component.repository.exception.ComponentLookupException;
 import org.eclipse.aether.DefaultRepositorySystemSession;
 import org.eclipse.aether.RepositorySystem;
 import org.eclipse.aether.RepositorySystemSession;
 import org.eclipse.aether.repository.LocalRepository;
+import org.eclipse.aether.util.repository.DefaultMirrorSelector;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.core.runtime.IStatus;
@@ -253,7 +259,8 @@ public class TychoTargetLocationLoader implements TargetLocationLoader {
 
         private boolean init;
 
-        public PlexusContainer createContainer(File tempDir) throws ComponentLookupException {
+        public PlexusContainer createContainer(File tempDir)
+                throws ComponentLookupException, SettingsBuildingException {
             PlexusContainer container = super.getContainer();
             if (!init) {
                 init = true;
@@ -277,6 +284,10 @@ public class TychoTargetLocationLoader implements TargetLocationLoader {
                 request.setStartTime(new Date());
 
                 DefaultRepositorySystemSession session = MavenRepositorySystemUtils.newSession();
+                // honor the mirrors of the environment (e.g. a mirror of Maven Central on CI)
+                List<Mirror> mirrors = loadSettings(container).getMirrors();
+                request.setMirrors(mirrors);
+                session.setMirrorSelector(createMirrorSelector(mirrors));
                 for (String key : properties.stringPropertyNames()) {
                     session.setSystemProperty(key, properties.getProperty(key));
                 }
@@ -296,6 +307,27 @@ public class TychoTargetLocationLoader implements TargetLocationLoader {
                 legacySupport.setSession(mavenSession);
             }
             return container;
+        }
+
+        private static Settings loadSettings(PlexusContainer container)
+                throws ComponentLookupException, SettingsBuildingException {
+            DefaultSettingsBuildingRequest settingsRequest = new DefaultSettingsBuildingRequest();
+            settingsRequest.setSystemProperties(System.getProperties());
+            String mavenHome = System.getProperty("maven.home");
+            if (mavenHome != null) {
+                settingsRequest.setGlobalSettingsFile(new File(mavenHome, "conf/settings.xml"));
+            }
+            settingsRequest.setUserSettingsFile(new File(System.getProperty("user.home"), ".m2/settings.xml"));
+            return container.lookup(SettingsBuilder.class).build(settingsRequest).getEffectiveSettings();
+        }
+
+        private static DefaultMirrorSelector createMirrorSelector(List<Mirror> mirrors) {
+            DefaultMirrorSelector selector = new DefaultMirrorSelector();
+            for (Mirror mirror : mirrors) {
+                selector.add(mirror.getId(), mirror.getUrl(), mirror.getLayout(), false, mirror.isBlocked(),
+                        mirror.getMirrorOf(), mirror.getMirrorOfLayouts());
+            }
+            return selector;
         }
     }
 
