@@ -394,7 +394,7 @@ public class MirrorApplicationServiceImpl implements MirrorApplicationService {
     }
 
     @Override
-    public void addMavenMappingRules(File repository, URI[] mavenRepositories) throws FacadeException {
+    public void addMavenMappingRules(File repository, Map<URI, URI> mavenRepositories) throws FacadeException {
         SimpleArtifactRepositoryFactory repoFactory = new SimpleArtifactRepositoryFactory();
         SimpleArtifactRepository repo = null;
         try {
@@ -416,16 +416,19 @@ public class MirrorApplicationServiceImpl implements MirrorApplicationService {
             String mavenExtension = RepositoryLayoutHelper.getType(artifact.getProperties());
             // should care about classifier, extension and other
             if (gav != null && !gav.getVersion().endsWith("-SNAPSHOT")) {
-                for (URI mavenRepo : mavenRepositories) {
+                for (Map.Entry<URI, URI> entry : mavenRepositories.entrySet()) {
+                    URI mavenRepo = entry.getKey();
                     IArtifactKey artifactKey = artifact.getArtifactKey();
-                    URI mavenArtifactURI = URI.create(mavenRepo.toString() + '/'
-                            + RepositoryLayoutHelper.getRelativePath(gav, mavenClassifier, mavenExtension));
+                    String relativePath = RepositoryLayoutHelper.getRelativePath(gav, mavenClassifier, mavenExtension);
+                    URI mavenArtifactURI = URI.create(mavenRepo.toString() + '/' + relativePath);
+                    URI checkURI = URI.create(entry.getValue().toString() + '/' + relativePath);
                     try {
-                        URLConnection connection = mavenArtifactURI.toURL().openConnection();
+                        URLConnection connection = checkURI.toURL().openConnection();
                         if (connection instanceof HttpURLConnection httpConnection) {
                             int responseCode = httpConnection.getResponseCode();
                             if (responseCode != HttpURLConnection.HTTP_OK) {
-                                logger.debug(artifactKey.toString() + '/' + gav + " not found in " + mavenRepo);
+                                logger.debug(artifactKey.toString() + '/' + gav + " not found in " + mavenRepo
+                                        + " (checked " + checkURI + ": " + responseCode + ")");
                                 continue;
                             }
                         }
