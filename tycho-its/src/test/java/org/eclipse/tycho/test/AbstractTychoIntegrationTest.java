@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2008, 2023 Sonatype Inc. and others.
+ * Copyright (c) 2008, 2026 Sonatype Inc. and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -174,6 +174,12 @@ public abstract class AbstractTychoIntegrationTest {
 		}
 		verifier.addCliOption("-X");
 		verifier.addCliOption("-s " + userSettings.getAbsolutePath());
+		File configuredSettings = getConfiguredSettings();
+		if (configuredSettings != null) {
+			// also as global settings, so that they still apply (e.g. a mirror of Maven
+			// Central on CI) when a test replaces the user settings with its own
+			verifier.addCliOption("-gs " + configuredSettings.getAbsolutePath());
+		}
 		String property = EnvironmentUtil.getProperty("local-repo");
 		if (property != null) {
 			verifier.getVerifierProperties().put("use.mavenRepoLocal", "true");
@@ -211,7 +217,20 @@ public abstract class AbstractTychoIntegrationTest {
 	}
 
 	private static File getSettings() {
-		// alternative settings.xml, e.g. outside the source code repository
+		File configuredSettings = getConfiguredSettings();
+		if (configuredSettings != null) {
+			return configuredSettings;
+		}
+		// default: settings.xml in the root of the integration test project (e.g.
+		// tycho-its/settings.xml)
+		return new File(getTychoIntegrationTestsFolder(), "settings.xml");
+	}
+
+	/**
+	 * @return the alternative settings.xml, e.g. outside the source code
+	 *         repository, or <code>null</code> if none is configured
+	 */
+	private static File getConfiguredSettings() {
 		// - read from Eclipse launch configuration
 		String systemValue = System.getProperty("tycho.testSettings");
 		if (systemValue != null) {
@@ -223,10 +242,7 @@ public abstract class AbstractTychoIntegrationTest {
 		if (commandLineValue != null) {
 			return new File(commandLineValue);
 		}
-
-		// default: settings.xml in the root of the integration test project (e.g.
-		// tycho-its/settings.xml)
-		return new File(getTychoIntegrationTestsFolder(), "settings.xml");
+		return null;
 	}
 
 	private static String getMavenHome() {
