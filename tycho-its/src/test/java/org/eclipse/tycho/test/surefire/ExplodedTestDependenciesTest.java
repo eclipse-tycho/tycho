@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2008, 2022 Sonatype Inc. and others.
+ * Copyright (c) 2008, 2026 Sonatype Inc. and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -30,9 +30,10 @@ public class ExplodedTestDependenciesTest extends AbstractTychoIntegrationTest {
 		v01.verifyErrorFreeLog();
 		// TODO this is only an indirect test; it should test that the bundles nested
 		// jars are accessible as file URLs
-		File antHome = new File(v01.getBasedir(),
-				"tycho340.test/target/work/plugins/org.apache.ant_1.10.17.v20260410-1000");
-		Assertions.assertTrue(antHome.isDirectory());
+		File plugins = new File(v01.getBasedir(), "tycho340.test/target/work/plugins");
+		File[] antHomes = plugins.listFiles(f -> f.isDirectory() && f.getName().startsWith("org.apache.ant_"));
+		Assertions.assertNotNull(antHomes, plugins + " does not exist");
+		Assertions.assertEquals(1, antHomes.length, "org.apache.ant should be unpacked in " + plugins);
 	}
 
 }
