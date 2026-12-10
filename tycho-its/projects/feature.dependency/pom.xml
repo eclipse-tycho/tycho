@@ -8,7 +8,6 @@
 	<packaging>pom</packaging>
 	<properties>
 		<tycho-version>3.0.0-SNAPSHOT</tycho-version>
-		<orbit-url>https://download.eclipse.org/tools/orbit/downloads/2022-03/</orbit-url>
 		<includePlugins>false</includePlugins>
 		<includeFeatures>false</includeFeatures>
 	</properties>
@@ -17,12 +16,7 @@
 		<repository>
 			<id>repo</id>
 			<layout>p2</layout>
-			<url>${orbit-url}</url>
-		</repository>
-		<repository>
-			<id>repo2</id>
-			<layout>p2</layout>
-			<url>https://download.eclipse.org/releases/2022-03</url>
+			<url>${target-platform}</url>
 		</repository>
 	</repositories>
 
