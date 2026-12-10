@@ -13,17 +13,16 @@
 package org.eclipse.tycho.test.surefire;
 
 import static org.eclipse.tycho.test.util.SurefireUtil.assertNumberOfSuccessfulTests;
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.eclipse.tycho.test.util.SurefireUtil.assertTestMethodWasSuccessfullyExecuted;
 
 import java.util.List;
 import java.util.stream.Stream;
-import java.util.stream.Stream.Builder;
 
 import org.apache.maven.it.Verifier;
 import org.eclipse.tycho.test.AbstractTychoIntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 public class JUnit5Test extends AbstractTychoIntegrationTest {
@@ -66,37 +65,26 @@ public class JUnit5Test extends AbstractTychoIntegrationTest {
 	 * the JUnit version to make sure Tycho can still be used to test with older
 	 * releases.
 	 * 
+	 * The project for each version contains a runner, a suite and a vintage
+	 * module, so one build covers all three.
+	 * 
 	 * @param version the junit version to test
-	 * @param type    the type to test
 	 * @throws Exception
 	 */
-	@ParameterizedTest(name = "JUnit {0} ({1})")
+	@ParameterizedTest(name = "JUnit {0}")
 	@MethodSource("junitVersions")
-	public void testJUnitCompatibility(String version, String type) throws Exception {
+	public void testJUnitCompatibility(String version) throws Exception {
 		final Verifier verifier = getVerifier("/tycho-surefire-plugin/junit5/compatibility/" + version);
 		verifier.executeGoal("verify");
 		verifier.verifyErrorFreeLog();
-		final String projectBasedir = verifier.getBasedir() + "/" + type;
-		if ("runner".equals(type)) {
-			verifyRunner(projectBasedir);
-		}
-		if ("suite".equals(type)) {
-			verifySuite(projectBasedir);
-		}
-		if ("vintage".equals(type)) {
-			verifyVintage(projectBasedir);
-		}
+		final String basedir = verifier.getBasedir();
+		assertAll(() -> verifyRunner(basedir + "/runner"), //
+				() -> verifySuite(basedir + "/suite"), //
+				() -> verifyVintage(basedir + "/vintage"));
 	}
 
-	private static Stream<Arguments> junitVersions() {
-		Builder<Arguments> builder = Stream.builder();
-		String[] variants = { "runner", "suite", "vintage" };
-		for (String version : JUNIT_VERSIONS) {
-			for (String variant : variants) {
-				builder.accept(Arguments.of(version, variant));
-			}
-		}
-		return builder.build();
+	private static Stream<String> junitVersions() {
+		return JUNIT_VERSIONS.stream();
 	}
 
 	private void verifyVintage(final String projectBasedir) throws Exception {
