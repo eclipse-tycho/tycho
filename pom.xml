@@ -320,7 +320,7 @@
 			<dependency>
 				<groupId>org.eclipse.platform</groupId>
 				<artifactId>org.eclipse.equinox.p2.publisher.eclipse</artifactId>
-				<version>1.6.900</version>
+				<version>1.6.1000</version>
 			</dependency>
 			<dependency>
 				<groupId>org.eclipse.platform</groupId>
