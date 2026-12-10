@@ -5,4 +5,4 @@ Bundle-SymbolicName: bundle
 Bundle-Version: 1.0.0.qualifier
 Bundle-RequiredExecutionEnvironment: JavaSE-17
 Automatic-Module-Name: bundle
-Require-Bundle: org.python.pydev
+Require-Bundle: org.python.pydev.help
