@@ -11,7 +11,7 @@
 	<repositories>
 		<repository>
 			<id>eclipse</id>
-			<url>http://download.eclipse.org/releases/latest/</url>
+			<url>${e342-url}</url>
 			<layout>p2</layout>
 		</repository>
 	</repositories>
@@ -35,6 +35,7 @@
 					<compress>false</compress>
 					<includeAllDependencies>true</includeAllDependencies>
 					<filterProvided>true</filterProvided>
+					<addPomRepositoryReferences>true</addPomRepositoryReferences>
 				</configuration>
 			</plugin>
 			<plugin>
