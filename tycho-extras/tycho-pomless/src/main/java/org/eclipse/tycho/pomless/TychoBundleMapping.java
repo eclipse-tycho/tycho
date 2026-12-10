@@ -24,7 +24,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Properties;
-import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Supplier;
 import java.util.jar.Attributes;
 import java.util.jar.Attributes.Name;
@@ -52,7 +51,6 @@ public class TychoBundleMapping extends AbstractTychoMapping {
     private static final String BUNDLE_SYMBOLIC_NAME = "Bundle-SymbolicName";
     private static final String PACKAGING_TEST = "eclipse-test-plugin";
     private static final String PDE_BND = "pde.bnd";
-    private static final AtomicLong ID = new AtomicLong();
 
     @Override
     protected String getPackaging() {
@@ -156,21 +154,20 @@ public class TychoBundleMapping extends AbstractTychoMapping {
 
     private void addAdditionalFolders(List<SourceFolderClasspathEntry> folders, Model model, Path bundleRoot,
             String goal) {
-        Plugin buildHelperPlugin = null;
-        for (SourceFolderClasspathEntry entry : folders) {
-            if (buildHelperPlugin == null) {
-                buildHelperPlugin = getPlugin(model, "org.codehaus.mojo", "build-helper-maven-plugin");
-            }
+        if (!folders.isEmpty()) {
+            Plugin buildHelperPlugin = getPlugin(model, "org.codehaus.mojo", "build-helper-maven-plugin");
             addPluginExecution(buildHelperPlugin, execution -> {
-                execution.setId("eclipse-classpath-" + goal + "-" + ID.incrementAndGet());
+                execution.setId("eclipse-classpath-" + goal);
                 execution.setPhase("initialize");
                 execution.getGoals().add(goal);
                 MavenConfiguation configuration = getConfiguration(execution);
                 MavenConfiguation sources = configuration.addChild("sources");
-                MavenConfiguation source = sources.addChild("source");
-                Path additionalSourcePath = entry.getSourcePath().toPath();
-                String additionalPath = bundleRoot.relativize(additionalSourcePath).toString();
-                source.setValue(additionalPath);
+                for (SourceFolderClasspathEntry entry : folders) {
+                    MavenConfiguation source = sources.addChild("source");
+                    Path additionalSourcePath = entry.getSourcePath().toPath();
+                    String additionalPath = bundleRoot.relativize(additionalSourcePath).toString();
+                    source.setValue(additionalPath);
+                }
             });
         }
     }
