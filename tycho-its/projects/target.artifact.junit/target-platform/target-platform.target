@@ -2,7 +2,7 @@
 <?pde version="3.8"?>
 <target includeMode="feature" name="target-platform">
   <locations>
-    <location includeDependencyDepth="none" includeSource="true" missingManifest="generate" type="Maven">
+    <location includeDependencyDepth="none" includeSource="false" missingManifest="generate" type="Maven">
       <dependencies>
         <dependency>
           <groupId>org.junit.jupiter</groupId>
@@ -84,7 +84,7 @@
         </dependency>
       </dependencies>
     </location>
-    <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="true" type="InstallableUnit">
+    <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="false" type="InstallableUnit">
       <repository location="https://download.eclipse.org/eclipse/updates/4.23"/>
       <unit id="org.eclipse.platform.sdk" />
       <unit id="org.eclipse.rcp.feature.group" />

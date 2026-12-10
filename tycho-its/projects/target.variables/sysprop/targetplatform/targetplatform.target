@@ -2,7 +2,7 @@
 <?pde?>
 <target name="tycho-its-project.variables.sysprop" sequenceNumber="1">
     <locations>
-        <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="true" type="InstallableUnit">
+        <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="false" type="InstallableUnit">
             <repository location="${system_property:myMirror}/repo"/>
             <unit id="javax.xml" version="0.0.0"/>
         </location>
