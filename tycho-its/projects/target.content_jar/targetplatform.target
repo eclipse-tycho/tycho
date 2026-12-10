@@ -2,7 +2,7 @@
 <?pde?>
 <target name="p2Repository.slicerDependencies" sequenceNumber="1">
     <locations>
-        <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="slicer" includeSource="true" type="InstallableUnit">
+        <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="slicer" includeSource="false" type="InstallableUnit">
             <repository id="repoA" location="url"/>
 
             <unit id="issue_2938_reproducer.feature.group" version="0.0.0"/>

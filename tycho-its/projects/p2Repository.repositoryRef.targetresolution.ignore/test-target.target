@@ -5,7 +5,7 @@
 		<!-- Epsilon update site uses referenced repositories so using its update site alone
 			should be enough to resolve the transitive dependencies -->
 		<location includeAllPlatforms="false" includeConfigurePhase="true"
-			includeMode="planner" includeSource="true" type="InstallableUnit">
+			includeMode="planner" includeSource="false" type="InstallableUnit">
 			<unit id="org.eclipse.epsilon.picto"
 				version="0.0.0" />
 			<repository

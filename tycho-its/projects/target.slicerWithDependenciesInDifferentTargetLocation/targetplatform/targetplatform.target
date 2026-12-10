@@ -2,13 +2,13 @@
 <?pde?>
 <target name="p2Repository.slicerDependencies" sequenceNumber="1">
     <locations>
-        <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="slicer" includeSource="true" type="InstallableUnit">
+        <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="slicer" includeSource="false" type="InstallableUnit">
             <repository id="repoA" location="url"/>
 
             <unit id="bundle1" version="1.0.0"/>
         </location>
 
-        <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="slicer" includeSource="true" type="InstallableUnit">
+        <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="slicer" includeSource="false" type="InstallableUnit">
             <repository id="repoB" location="url"/>
 
             <unit id="bundle2" version="1.0.0"/>

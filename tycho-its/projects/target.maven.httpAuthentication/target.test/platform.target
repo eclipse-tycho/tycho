@@ -3,7 +3,7 @@
 <target name="platform">
   <locations>
 
-		<location includeDependencyDepth="none" includeDependencyScopes="compile" includeSource="true" label="DSA 3pps" missingManifest="generate" type="Maven">
+		<location includeDependencyDepth="none" includeDependencyScopes="compile" includeSource="false" label="DSA 3pps" missingManifest="generate" type="Maven">
 			<dependencies>
 				<dependency>
 					<groupId>test</groupId>

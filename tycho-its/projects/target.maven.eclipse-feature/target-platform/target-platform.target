@@ -2,7 +2,7 @@
 <?pde version="3.8"?>
 <target name="tp">
 	<locations>
-		<location includeDependencyDepth="infinite" includeDependencyScopes="compile" includeSource="true" missingManifest="generate" type="Maven">
+		<location includeDependencyDepth="infinite" includeDependencyScopes="compile" includeSource="false" missingManifest="generate" type="Maven">
 			<dependencies>
 				<dependency>
 					<groupId>org.eclipse.jgit.feature</groupId>

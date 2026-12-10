@@ -2,7 +2,7 @@
 <?pde?>
 <target name="p2Repository.slicerDependencies" sequenceNumber="1">
     <locations>
-        <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="true" type="InstallableUnit">
+        <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="false" type="InstallableUnit">
             <repository id="repoB" location="url"/>
 
             <unit id="bundle2" version="1.0.0"/>

@@ -2,7 +2,7 @@
 <?pde version="3.8"?>
 <target name="extraRepository">
 	<locations>
-		<location includeDependencyScope="compile" includeSource="true" missingManifest="generate" type="Maven">
+		<location includeDependencyScope="compile" includeSource="false" missingManifest="generate" type="Maven">
 			<dependencies>
 				<dependency>
 					<groupId>edu.ucar</groupId>
