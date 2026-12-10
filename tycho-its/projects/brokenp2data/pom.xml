@@ -30,19 +30,15 @@
 	</build>
 
 	<repositories>
+		<!-- org.eclipse.xtext.purexbase 2.29.0 has Maven coordinates in its p2 metadata that are not available on Maven Central -->
 		<repository>
 			<id>tmf</id>
 			<url>https://download.eclipse.org/modeling/tmf/xtext/updates/releases/2.29.0</url>
 			<layout>p2</layout>
 		</repository>
 		<repository>
-			<id>mwe2</id>
-			<url>https://download.eclipse.org/modeling/emft/mwe/updates/releases/2.14.0</url>
-			<layout>p2</layout>
-		</repository>
-		<repository>
-			<id>2021-03</id>
-			<url>https://download.eclipse.org/releases/2021-03/</url>
+			<id>platform</id>
+			<url>${target-platform}</url>
 			<layout>p2</layout>
 		</repository>
 	</repositories>
