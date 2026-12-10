@@ -62,7 +62,7 @@
 				<version>${tycho-version}</version>
 				<configuration>
 					<!--The execution environment must match the include jre, see https://www.eclipse.org/justj/?page=documentation -->
-					<executionEnvironment>org.eclipse.justj.openjdk.hotspot.jre.full-${java.version}</executionEnvironment>
+					<executionEnvironment>org.eclipse.justj.openjdk.hotspot.jre.base.stripped-${java.version}</executionEnvironment>
 					<target>
 						<file>${maven.multiModuleProjectDirectory}/simple.target/simple.target</file>
 					</target>

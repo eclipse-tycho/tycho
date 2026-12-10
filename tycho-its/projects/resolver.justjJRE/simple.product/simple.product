@@ -14,7 +14,7 @@
    </plugins>
 
    <features>
-      <feature id="org.eclipse.justj.openjdk.hotspot.jre.full"/>
+      <feature id="org.eclipse.justj.openjdk.hotspot.jre.base.stripped"/>
       <feature id="simple.feature"/>
    </features>
 
