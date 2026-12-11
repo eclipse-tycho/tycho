@@ -2,7 +2,7 @@
 <?pde version="3.8"?>
 <target name="tp">
 	<locations>
-		<location includeDependencyDepth="infinite" includeDependencyScopes="compile" includeSource="false" missingManifest="generate" type="Maven">
+		<location includeDependencyDepth="none" includeDependencyScopes="compile" includeSource="false" missingManifest="generate" type="Maven">
 			<dependencies>
 				<dependency>
 					<groupId>org.eclipse.jgit.feature</groupId>
@@ -17,6 +17,28 @@
 					<url>https://repo.eclipse.org/content/repositories/jgit/</url>
 				</repository>
 			</repositories>
+		</location>
+		<location includeDependencyDepth="direct" includeDependencyScopes="compile" includeSource="false" missingManifest="generate" type="Maven">
+			<dependencies>
+				<dependency>
+					<groupId>org.eclipse.jgit</groupId>
+					<artifactId>org.eclipse.jgit</artifactId>
+					<version>6.1.0.202203080745-r</version>
+					<type>jar</type>
+				</dependency>
+				<dependency>
+					<groupId>org.eclipse.jgit</groupId>
+					<artifactId>org.eclipse.jgit.archive</artifactId>
+					<version>6.1.0.202203080745-r</version>
+					<type>jar</type>
+				</dependency>
+				<dependency>
+					<groupId>org.slf4j</groupId>
+					<artifactId>slf4j-simple</artifactId>
+					<version>1.7.30</version>
+					<type>jar</type>
+				</dependency>
+			</dependencies>
 		</location>
 	</locations>
 </target>
