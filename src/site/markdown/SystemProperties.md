@@ -72,3 +72,4 @@ tycho.p2.transport.mavenmirror.enabled | true/false | true | if enough metadata 
 tycho.p2.transport.mavenmirror.priority | number | 500 | priority used for maven as a P2 mirror
 tycho.http.transport.retry.count | number | 3 | Maximum number of retries when a transient HTTP server error (502 Bad Gateway, 503 Service Unavailable, 504 Gateway Timeout) is received; set to 0 to disable retries
 tycho.http.transport.retry.initial-delay | number | 5 | Initial delay in seconds before the first retry on a transient HTTP error; each subsequent retry multiplies this value by the attempt number (linear back-off)
+tycho.p2.httptransport.type | Java11Client/JavaUrl | Java11Client | HTTP client used to access remote P2 repositories: `Java11Client` uses the `java.net.http.HttpClient`, `JavaUrl` uses the legacy `java.net.HttpURLConnection` and can be tried as a fallback if a server or proxy does not work with the default client
