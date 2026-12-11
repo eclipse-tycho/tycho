@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2015, 2019 SAP SE and others.
+ * Copyright (c) 2015, 2026 SAP SE and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -26,7 +26,7 @@ public class TychoPomlessITest extends AbstractTychoIntegrationTest {
 
 	@Test
 	public void testPomlessBuildExtension() throws Exception {
-		Verifier verifier = getVerifier("extra/testpomless", false);
+		Verifier verifier = getVerifier("extra/testpomless", true);
 		verifier.executeGoals(asList("clean", "verify"));
 		verifier.verifyErrorFreeLog();
 		// sanity check pom-less if bundle, test bundle and feature have been built
@@ -46,7 +46,7 @@ public class TychoPomlessITest extends AbstractTychoIntegrationTest {
 
 	@Test
 	public void testPomlessFlatBuildExtension() throws Exception {
-		Verifier verifier = getVerifier("extra/testpomless-flat", false);
+		Verifier verifier = getVerifier("extra/testpomless-flat", true);
 		verifier.addCliOption("-f");
 		verifier.addCliOption("aggregate/pom.xml");
 		verifier.executeGoals(asList("clean", "verify"));
@@ -58,7 +58,7 @@ public class TychoPomlessITest extends AbstractTychoIntegrationTest {
 
 	@Test
 	public void testPomlessStructuredBuildExtension() throws Exception {
-		Verifier verifier = getVerifier("extra/testpomless-structured", false);
+		Verifier verifier = getVerifier("extra/testpomless-structured", true);
 		verifier.executeGoals(asList("clean", "verify"));
 		verifier.verifyErrorFreeLog();
 		// sanity check pom-less if bundle, test bundle and feature have been built
