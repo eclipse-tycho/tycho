@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2021, 2022 Christoph Läubrich and others.
+ * Copyright (c) 2021, 2026 Christoph Läubrich and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -236,7 +236,7 @@ public class TychoIntegrationTestMojo extends AbstractEclipseTestMojo {
                     dependency.getVersion());
         }
         
-        List<org.eclipse.aether.repository.RemoteRepository> remoteRepositories = new java.util.ArrayList<>();
+        List<org.eclipse.aether.repository.RemoteRepository> remoteRepositories = new ArrayList<>();
         remoteRepositories.addAll(RepositoryUtils.toRepos(pluginRemoteRepositories));
         remoteRepositories.addAll(RepositoryUtils.toRepos(projectRemoteRepositories));
         
