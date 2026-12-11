@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2023 Christoph Läubrich and others.
+ * Copyright (c) 2023, 2026 Christoph Läubrich and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -17,6 +17,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -45,6 +46,7 @@ import org.eclipse.tycho.core.resolver.shared.IncludeSourceMode;
 import org.eclipse.tycho.core.resolver.shared.ReferencedRepositoryMode;
 import org.eclipse.tycho.p2.target.facade.TargetPlatformConfigurationStub;
 import org.eclipse.tycho.p2.target.facade.TargetPlatformFactory;
+import org.eclipse.tycho.p2maven.tmp.BundlesAction;
 
 /**
  * Component that resolves all the bundles that make up an Eclipse Application to run from a given
@@ -144,6 +146,9 @@ public class EclipseApplicationFactory {
 
     public P2Resolver createResolver(Collection<TargetEnvironment> environments) {
         P2Resolver resolver = resolverFactory.createResolver(environments);
+        // source bundles are never used at runtime, do not let the optional
+        // "install sources" requirements of the bundles pull them in
+        resolver.setAdditionalFilterProperties(Map.of(BundlesAction.FILTER_PROPERTY_INSTALL_SOURCE, "false"));
         return resolver;
     }
 
