@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
- - Copyright (c) 2008, 2024 Sonatype Inc. and others.
+ - Copyright (c) 2008, 2026 Sonatype Inc. and others.
  - All rights reserved. This program and the accompanying materials
  - are made available under the terms of the Eclipse Public License v1.0
  - which accompanies this distribution, and is available at
@@ -168,6 +168,13 @@
 			<classifier>bin</classifier>
 			<type>tar.gz</type>
 			<scope>provided</scope>
+			<exclusions>
+				<!-- SLF4J 1.x binding, ignored by slf4j-api 2.x on the test classpath -->
+				<exclusion>
+					<groupId>org.apache.maven</groupId>
+					<artifactId>maven-slf4j-provider</artifactId>
+				</exclusion>
+			</exclusions>
 		</dependency>
 		<dependency>
 			<groupId>org.eclipse.tycho</groupId>
@@ -227,6 +234,12 @@
 			<groupId>org.mockftpserver</groupId>
 			<artifactId>MockFtpServer</artifactId>
 			<version>3.2.0</version>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.slf4j</groupId>
+			<artifactId>slf4j-simple</artifactId>
+			<version>2.0.20</version>
 			<scope>test</scope>
 		</dependency>
 		<!-- sbom tests -->
