@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2023 Christoph Läubrich and others.
+ * Copyright (c) 2023, 2026 Christoph Läubrich and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -21,9 +21,9 @@ import org.junit.jupiter.api.Test;
 
 public class ResolverTests extends AbstractTychoIntegrationTest {
 
-	private static final String SDK_23 = "org.eclipse.swt.gtk.linux.x86_64 3.119.0.v20220223-1102";
-	private static final String SDK_22 = "org.eclipse.swt.gtk.linux.x86_64 3.118.0.v20211123-0851";
-	private static final String SDK_21 = "org.eclipse.swt.gtk.linux.x86_64 3.117.0.v20210906-0842";
+	private static final String SDK_42 = "org.eclipse.swt.gtk.linux.x86_64 3.136.0.v20261118-0924";
+	private static final String SDK_41 = "org.eclipse.swt.gtk.linux.x86_64 3.135.0.v20260819-1952";
+	private static final String SDK_40 = "org.eclipse.swt.gtk.linux.x86_64 3.134.0.v20260515-1429";
 
 	/**
 	 * This test case tests a combination that at a first glance looks very simple
@@ -80,9 +80,9 @@ public class ResolverTests extends AbstractTychoIntegrationTest {
 		List<String> lines = verifier.loadFile(verifier.getBasedir(), verifier.getLogFileName(), false);
 
 //        	[INFO] Resolved fragments:
-//       		[INFO]  org.eclipse.swt.gtk.linux.x86_64 3.118.0.v20211123-0851
-//       		[INFO]  org.eclipse.swt.gtk.linux.x86_64 3.119.0.v20220223-1102
-//       		[INFO]  org.eclipse.swt.gtk.linux.x86_64 3.117.0.v20210906-0842
+//       		[INFO]  org.eclipse.swt.gtk.linux.x86_64 3.135.0.v20260819-1952
+//       		[INFO]  org.eclipse.swt.gtk.linux.x86_64 3.136.0.v20261118-0924
+//       		[INFO]  org.eclipse.swt.gtk.linux.x86_64 3.134.0.v20260515-1429
 //       		[INFO] ------------------------------------------------------------------------
 		boolean startLine = false;
 		boolean highestVersionFound = false;
@@ -92,13 +92,13 @@ public class ResolverTests extends AbstractTychoIntegrationTest {
 				if (line.endsWith("------")) {
 					break;
 				}
-				if (line.endsWith(SDK_21)) {
-					fail("3.117 was found but should not be part of the result");
+				if (line.endsWith(SDK_40)) {
+					fail("3.134 was found but should not be part of the result");
 				}
-				if (line.endsWith(SDK_22)) {
-					fail("3.118 was found but should not be part of the result");
+				if (line.endsWith(SDK_41)) {
+					fail("3.135 was found but should not be part of the result");
 				}
-				highestVersionFound |= line.endsWith(SDK_23);
+				highestVersionFound |= line.endsWith(SDK_42);
 			} else {
 				startLine = line.endsWith("Resolved fragments:");
 			}

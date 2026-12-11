@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <?pde version="3.8"?>
-<target name="Eclipse 4.22">
+<target name="Eclipse 4.42">
 	<locations>
 		<location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="false" type="InstallableUnit">
-			<repository location="https://download.eclipse.org/eclipse/updates/4.22/"/>
-			<unit id="org.eclipse.platform.ide" version="4.22.0.I20211124-1800"/>
+			<repository location="https://download.eclipse.org/eclipse/updates/4.42/"/>
+			<unit id="org.eclipse.swt.gtk.linux.x86_64" version="3.136.0.v20261118-0924"/>
 		</location>
 	</locations>
 </target>
