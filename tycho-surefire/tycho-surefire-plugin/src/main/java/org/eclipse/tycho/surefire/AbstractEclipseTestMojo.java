@@ -680,7 +680,8 @@ public abstract class AbstractEclipseTestMojo extends AbstractTestMojo {
                 installationBuilder.addBundleJar(testHarnessArtifact.getFile());
             }
             RepositoryReferences sources = repositoryReferenceTool.getVisibleRepositories(project, session,
-                    RepositoryReferenceTool.REPOSITORIES_INCLUDE_CURRENT_MODULE);
+                    RepositoryReferenceTool.REPOSITORIES_INCLUDE_CURRENT_MODULE
+                            | RepositoryReferenceTool.REPOSITORIES_SKIP_SOURCE_BUNDLE_DOWNLOAD);
             // the test framework bundles might require additional units (e.g. the JUnit Platform and
             // the JUnit Vintage engine for JUnit 4 tests) that are not part of the plain dependencies
             // of the test bundle, so make them available to the director as well
@@ -763,8 +764,13 @@ public abstract class AbstractEclipseTestMojo extends AbstractTestMojo {
      */
     private File createTestRuntimeMetadataRepository(DependencyArtifacts testRuntimeArtifacts)
             throws MojoExecutionException {
-        // ensure artifacts are available locally
-        testRuntimeArtifacts.getArtifacts().forEach(artifact -> artifact.getLocation(true));
+        // ensure artifacts are available locally, except source bundles that are not explicitly required
+        Set<String> requiredSourceBundleIds = ArtifactTypeHelper
+                .collectRequiredSourceBundleIds(testRuntimeArtifacts.getArtifacts(ArtifactType.TYPE_ECLIPSE_PLUGIN));
+        testRuntimeArtifacts.getArtifacts().stream()
+                .filter(artifact -> !ArtifactTypeHelper.isSourceBundle(artifact)
+                        || requiredSourceBundleIds.contains(artifact.getKey().getId()))
+                .forEach(artifact -> artifact.getLocation(true));
         File repositoryLocation = new File(project.getBuild().getDirectory(), "testRuntimeRepository");
         repositoryLocation.mkdirs();
         try (OutputStream stream = new BufferedOutputStream(
