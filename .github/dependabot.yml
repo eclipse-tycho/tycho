@@ -12,6 +12,13 @@ updates:
     p2:
       patterns:
         - "org.eclipse.platform:org.eclipse.equinox.p2.*"
+    # these bundles share the org.eclipse.core.runtime package, which fails to load when
+    # its classes come from jars signed with different certificates
+    core-runtime:
+      patterns:
+        - "org.eclipse.platform:org.eclipse.core.runtime"
+        - "org.eclipse.platform:org.eclipse.equinox.common"
+        - "org.eclipse.platform:org.eclipse.equinox.registry"
     maven-resolver:
       patterns:
         - "org.apache.maven.resolver:*"
@@ -38,6 +45,13 @@ updates:
     p2:
       patterns:
         - "org.eclipse.platform:org.eclipse.equinox.p2.*"
+    # these bundles share the org.eclipse.core.runtime package, which fails to load when
+    # its classes come from jars signed with different certificates
+    core-runtime:
+      patterns:
+        - "org.eclipse.platform:org.eclipse.core.runtime"
+        - "org.eclipse.platform:org.eclipse.equinox.common"
+        - "org.eclipse.platform:org.eclipse.equinox.registry"
     maven-resolver:
       patterns:
         - "org.apache.maven.resolver:*"
