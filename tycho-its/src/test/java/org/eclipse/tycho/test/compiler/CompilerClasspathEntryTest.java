@@ -129,4 +129,10 @@ public class CompilerClasspathEntryTest extends AbstractTychoIntegrationTest {
 				"org.eclipse.osgi.services not found in dependencies: " + collect);
 	}
 
+	@Test
+	public void testIgnoreOptionalProblems() throws Exception {
+		Verifier verifier = getVerifier("compiler.ignoreWarnings", false, true);
+		verifier.executeGoal("compile");
+		verifier.verifyErrorFreeLog();
+	}
 }
