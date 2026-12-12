@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2010, 2022 SAP SE and others.
+ * Copyright (c) 2010, 2026 SAP SE and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -370,6 +370,10 @@ public final class MaterializeProductsMojo extends AbstractProductMojo {
 
     private RepositoryReferences getTargetPlatformRepositories() throws MojoExecutionException, MojoFailureException {
         int flags = RepositoryReferenceTool.REPOSITORIES_INCLUDE_CURRENT_MODULE;
+        if (!installSources) {
+            // the director fetches source bundles a product does include from the target platform on demand
+            flags |= RepositoryReferenceTool.REPOSITORIES_SKIP_SOURCE_BUNDLE_DOWNLOAD;
+        }
         return repositoryReferenceTool.getVisibleRepositories(getProject(), getSession(), flags);
     }
 
