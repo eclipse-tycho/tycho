@@ -64,7 +64,7 @@
 		<plexusUtilsVersion>4.3.0</plexusUtilsVersion>
 		<plexusCompilerVersion>2.19.0</plexusCompilerVersion>
 		<pluginToolsVersion>3.16.0</pluginToolsVersion>
-		<jgit-version>7.8.1.202611041320-r</jgit-version>
+		<jgit-version>8.0.0.202612020050-r</jgit-version>
 		<maven-version>3.9.16</maven-version>
 		<sisu-version>1.1.2</sisu-version>
 		<minimal-maven-version>3.9.10</minimal-maven-version>
