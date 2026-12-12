@@ -58,3 +58,6 @@ updates:
   ignore:
     - dependency-name: "org.codehaus.plexus:plexus-archiver"
       versions: ["4.10.1", "4.10.2", "4.10.3"]
+    # tycho-5.0.x builds with Maven 3.9.x, which ships Maven Resolver 1.9.x
+    - dependency-name: "org.apache.maven.resolver:*"
+      update-types: ["version-update:semver-major"]
