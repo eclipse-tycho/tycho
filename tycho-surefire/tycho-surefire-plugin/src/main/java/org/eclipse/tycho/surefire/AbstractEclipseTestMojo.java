@@ -667,7 +667,8 @@ public abstract class AbstractEclipseTestMojo extends AbstractTestMojo {
                 installationBuilder.addBundleJar(testHarnessArtifact.getFile());
             }
             RepositoryReferences sources = repositoryReferenceTool.getVisibleRepositories(project, session,
-                    RepositoryReferenceTool.REPOSITORIES_INCLUDE_CURRENT_MODULE);
+                    RepositoryReferenceTool.REPOSITORIES_INCLUDE_CURRENT_MODULE
+                            | RepositoryReferenceTool.REPOSITORIES_SKIP_SOURCE_BUNDLE_DOWNLOAD);
             if (repositories != null) {
                 for (Repository repository : repositories) {
                     String url = repository.getUrl();
