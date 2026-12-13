@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2008, 2022 Sonatype Inc. and others.
+ * Copyright (c) 2008, 2026 Sonatype Inc. and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -82,7 +82,7 @@ public abstract class AbstractResolutionStrategy {
             String overwrittenValue = result.put(entry.getKey(), entry.getValue());
 
             if (overwrittenValue != null) {
-                logger.warn("Overriding profile property '" + entry.getKey() + "' with value '" + entry.getValue()
+                logger.debug("Overriding profile property '" + entry.getKey() + "' with value '" + entry.getValue()
                         + "' (was '" + overwrittenValue + "')");
             }
         }
