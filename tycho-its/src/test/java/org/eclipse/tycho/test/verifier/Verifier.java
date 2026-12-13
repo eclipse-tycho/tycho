@@ -224,18 +224,6 @@ public class Verifier {
 		// intentionally empty
 	}
 
-	/**
-	 * Prints the end of the last run's log. maven-verifier 1.8.0 printed its captured streams here, which
-	 * stayed empty for a forked build because its output went to the log file only.
-	 */
-	public void displayStreamBuffers() {
-		File logFile = new File(basedir, logFileName);
-		if (logFile.isFile()) {
-			System.out.println("----- End of " + logFile + " -----");
-			System.out.println(tail(logFile));
-		}
-	}
-
 	// ------------------------------------------------------------------
 	// build execution
 	// ------------------------------------------------------------------
