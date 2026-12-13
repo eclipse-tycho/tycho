@@ -16,17 +16,22 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.BufferedWriter;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.List;
 
+import org.eclipse.tycho.test.verifier.Verifier.LogLineOutputStream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * Covers how {@link Verifier} quotes the log of a failed build and keeps the forked build's output
- * readable as UTF-8, without launching Maven.
+ * Covers how {@link Verifier} writes, reads and quotes the log of the forked build, without launching
+ * Maven.
  */
 class LogHandlingTest {
 
@@ -66,6 +71,48 @@ class LogHandlingTest {
 		Files.write(log, new byte[] { 'c', 'a', 'f', (byte) 0xE9, '\n' });
 
 		assertEquals("caf�", Verifier.tail(log.toFile()));
+	}
+
+	@Test
+	void logLinesReplaceBytesThatAreNotUtf8() throws Exception {
+		Path log = dir.resolve("log.txt");
+		// a process that Maven started can write the log in its platform encoding, here windows-1252
+		Files.write(log, new byte[] { '[', 'I', 'N', 'F', 'O', ']', ' ', 'c', 'a', 'f', (byte) 0xE9, '\n', '#', '\n',
+				'[', 'E', 'R', 'R', 'O', 'R', ']', '\n' });
+
+		assertEquals(List.of("[INFO] caf�", "[ERROR]"), Verifier.readLines(log.toFile()));
+	}
+
+	@Test
+	void outputAndErrorAreWrittenToTheLogInWholeLines() throws Exception {
+		ByteArrayOutputStream log = new ByteArrayOutputStream();
+		OutputStream out = new LogLineOutputStream(log);
+		OutputStream err = new LogLineOutputStream(log);
+
+		out.write("[INFO] first ".getBytes(StandardCharsets.UTF_8));
+		err.write("WARNING: from the JVM\n".getBytes(StandardCharsets.UTF_8));
+		out.write("half\n[INFO] last, without a line end".getBytes(StandardCharsets.UTF_8));
+		out.close();
+		err.close();
+
+		assertEquals("WARNING: from the JVM\n[INFO] first half\n[INFO] last, without a line end",
+				log.toString(StandardCharsets.UTF_8));
+		// closing the streams leaves the log open
+		log.write('!');
+	}
+
+	@Test
+	void aLineLongerThanTheLimitIsWrittenInParts() throws Exception {
+		ByteArrayOutputStream log = new ByteArrayOutputStream();
+		OutputStream out = new LogLineOutputStream(log);
+		byte[] longLine = new byte[LogLineOutputStream.MAX_LINE_BYTES + 10];
+		Arrays.fill(longLine, (byte) 'x');
+
+		out.write(longLine);
+
+		assertEquals(LogLineOutputStream.MAX_LINE_BYTES, log.size());
+		out.close();
+		assertEquals(longLine.length, log.size());
 	}
 
 	@Test

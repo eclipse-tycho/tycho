@@ -12,6 +12,7 @@
  *******************************************************************************/
 package org.eclipse.tycho.test.verifier;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -265,9 +266,9 @@ public class Verifier {
 		// to fit into the heap of the test JVM.
 		try (OutputStream log = new FileOutputStream(logFile);
 				ForkedMavenExecutor executor = new ForkedMavenExecutor(Path.of(mavenHome))) {
-			OutputStream shared = new SharedLogOutputStream(log);
 			ExecutorRequest request = ExecutorRequest.mavenBuilder().cwd(Path.of(basedir)).arguments(arguments)
-					.environmentVariables(env).stdOut(shared).stdErr(shared).executionTimeout(timeout).build();
+					.environmentVariables(env).stdOut(new LogLineOutputStream(log))
+					.stdErr(new LogLineOutputStream(log)).executionTimeout(timeout).build();
 
 			ExecutorResult result;
 			try {
@@ -326,27 +327,53 @@ public class Verifier {
 	}
 
 	/**
-	 * The log that standard output and standard error share. The forked executor closes the streams
-	 * it is given (apache/maven-executor#45), so closing this one leaves the log open; the verifier
-	 * closes the log itself.
+	 * Writes one stream of the forked build, standard output or standard error, to the log that both
+	 * share, one whole line at a time. The executor copies each stream in chunks of bytes, so without
+	 * this a chunk of one stream could land in the middle of a line of the other. A line longer than
+	 * {@value #MAX_LINE_BYTES} bytes is written in parts.
+	 * <p>
+	 * The forked executor closes the streams it is given (apache/maven-executor#45), so closing this
+	 * one writes what is left of its last line but leaves the log open; the verifier closes the log
+	 * itself.
 	 */
-	private static final class SharedLogOutputStream extends OutputStream {
+	static final class LogLineOutputStream extends OutputStream {
+		static final int MAX_LINE_BYTES = 64 * 1024;
+
 		private final OutputStream log;
 
-		SharedLogOutputStream(OutputStream log) {
+		private final ByteArrayOutputStream line = new ByteArrayOutputStream();
+
+		LogLineOutputStream(OutputStream log) {
 			this.log = log;
 		}
 
 		@Override
 		public void write(int b) throws IOException {
-			write(new byte[] { (byte) b }, 0, 1);
+			line.write(b);
+			if (b == '\n' || line.size() >= MAX_LINE_BYTES) {
+				writeLine();
+			}
 		}
 
 		@Override
 		public void write(byte[] b, int off, int len) throws IOException {
-			synchronized (log) {
-				log.write(b, off, len);
+			int start = off;
+			int end = off + len;
+			for (int i = off; i < end; i++) {
+				if (b[i] == '\n' || line.size() + i + 1 - start >= MAX_LINE_BYTES) {
+					line.write(b, start, i + 1 - start);
+					writeLine();
+					start = i + 1;
+				}
 			}
+			line.write(b, start, end - start);
+		}
+
+		private void writeLine() throws IOException {
+			synchronized (log) {
+				line.writeTo(log);
+			}
+			line.reset();
 		}
 
 		@Override
@@ -357,8 +384,11 @@ public class Verifier {
 		}
 
 		@Override
-		public void close() {
-			// leaves the shared log open, see the class comment
+		public void close() throws IOException {
+			if (line.size() > 0) {
+				writeLine();
+			}
+			flush();
 		}
 	}
 
@@ -545,17 +575,26 @@ public class Verifier {
 	 */
 	public List<String> loadFile(String basedir, String filename, boolean hasCommand) throws VerificationException {
 		File file = new File(basedir, filename);
+		if (!file.exists()) {
+			return new ArrayList<>();
+		}
+		try {
+			return readLines(file);
+		} catch (IOException e) {
+			throw new VerificationException(e);
+		}
+	}
+
+	/**
+	 * The trimmed, non-empty, non-comment lines of the file. Bytes that are not UTF-8 become
+	 * replacement characters: processes that Maven starts may write the log in another encoding.
+	 */
+	static List<String> readLines(File file) throws IOException {
 		List<String> lines = new ArrayList<>();
-		if (file.exists()) {
-			try {
-				for (String line : Files.readAllLines(file.toPath(), StandardCharsets.UTF_8)) {
-					String trimmed = line.trim();
-					if (!trimmed.startsWith("#") && !trimmed.isEmpty()) {
-						lines.add(trimmed);
-					}
-				}
-			} catch (IOException e) {
-				throw new VerificationException(e);
+		for (String line : new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8).lines().toList()) {
+			String trimmed = line.trim();
+			if (!trimmed.startsWith("#") && !trimmed.isEmpty()) {
+				lines.add(trimmed);
 			}
 		}
 		return lines;
