@@ -1,0 +1,4 @@
+# the host of SWT requires its platform fragment in the same way
+requires.0.namespace = org.eclipse.equinox.p2.iu
+requires.0.name = example.host.fragment
+requires.0.range = [1.0.0,1.0.0]
