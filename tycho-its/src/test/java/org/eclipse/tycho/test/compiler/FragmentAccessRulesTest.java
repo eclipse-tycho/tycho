@@ -12,13 +12,13 @@
  *******************************************************************************/
 package org.eclipse.tycho.test.compiler;
 
-import org.apache.maven.it.Verifier;
 import org.eclipse.tycho.test.AbstractTychoIntegrationTest;
-import org.junit.Test;
+import org.eclipse.tycho.test.verifier.Verifier;
+import org.junit.jupiter.api.Test;
 
 /**
- * The platform specific SWT fragment provides the internal packages of the host bundle. Its access
- * rules must still be applied during compilation.
+ * A fragment from the target platform provides the internal package of its host bundle, as the
+ * platform specific fragments of SWT do. Its access rules must still be applied during compilation.
  */
 public class FragmentAccessRulesTest extends AbstractTychoIntegrationTest {
 
@@ -31,8 +31,9 @@ public class FragmentAccessRulesTest extends AbstractTychoIntegrationTest {
 		verifyTextNotInLog(verifier, "Unnecessary @SuppressWarnings(\"restriction\")");
 		// and an unsuppressed one is reported
 		verifier.verifyTextInLog("Unsuppressed.java");
-		verifier.verifyTextInLog("Discouraged access: The type 'DPIUtil' is not API");
+		verifier.verifyTextInLog("Discouraged access: The type 'Internal' is not API");
 	}
+
 	@Test
 	public void testFragmentFromTargetIsOnClasspathOfItsHost() throws Exception {
 		Verifier verifier = getVerifier("compiler.fragments.hostClasspath", false);

@@ -22,7 +22,7 @@
 				<version>${tycho-version}</version>
 				<configuration>
 					<target>
-						<file>swt.target</file>
+						<file>host.target</file>
 					</target>
 				</configuration>
 			</plugin>
