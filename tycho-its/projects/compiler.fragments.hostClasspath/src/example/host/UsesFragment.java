@@ -10,12 +10,12 @@
  * Contributors:
  *     Chris Lake - initial API and implementation
  *******************************************************************************/
-package org.eclipse.swt.custom;
+package example.host;
 
-import org.eclipse.swt.internal.DPIUtil;
+import example.host.internal.Internal;
 
 public class UsesFragment {
-	public static int zoom() {
-		return DPIUtil.getDeviceZoom();
+	public static int value() {
+		return Internal.value();
 	}
 }

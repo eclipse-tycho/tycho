@@ -12,11 +12,11 @@
  *******************************************************************************/
 package compiler.fragments.accessrules;
 
-import org.eclipse.swt.internal.DPIUtil;
+import example.host.internal.Internal;
 
 @SuppressWarnings("restriction")
 public class Suppressed {
-	public static int zoom() {
-		return DPIUtil.getDeviceZoom();
+	public static int value() {
+		return Internal.value();
 	}
 }
