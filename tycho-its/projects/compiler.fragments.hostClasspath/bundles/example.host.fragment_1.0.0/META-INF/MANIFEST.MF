@@ -1,0 +1,6 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-SymbolicName: example.host.fragment
+Bundle-Version: 1.0.0
+Fragment-Host: example.host
+Export-Package: example.host.internal;x-internal:=true

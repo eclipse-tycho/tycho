@@ -3,5 +3,5 @@ Bundle-ManifestVersion: 2
 Bundle-Name: Access rules of fragments
 Bundle-SymbolicName: compiler.fragments.accessRules
 Bundle-Version: 1.0.0
-Require-Bundle: org.eclipse.swt
+Require-Bundle: example.host
 Bundle-RequiredExecutionEnvironment: JavaSE-21
