@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2008, 2022 Sonatype Inc. and others.
+ * Copyright (c) 2008, 2026 Sonatype Inc. and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -24,6 +24,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.Map;
 import java.util.Optional;
@@ -435,11 +436,30 @@ public class OsgiBundleProject extends AbstractTychoProject implements BundlePro
                 OsgiManifest manifest = bundleReader.loadManifest(location);
                 Filter filter = manifest.getTargetEnvironmentFilter();
                 if (filter == null || environments.stream().anyMatch(env -> env.match(filter))) {
-                    classpath.add(new DefaultClasspathEntry(null, readArtifactKey(location),
-                            Collections.singletonList(location), null));
+                    addFragmentEntry(classpath, readArtifactKey(location), location);
                 }
             }
         }
+    }
+
+    /**
+     * Adds a fragment to the classpath unless the classpath already has an entry for the same
+     * bundle. That entry keeps its access rules: the compiler merges entries of the same bundle, and
+     * the fragment's entry, which has none, would open up all of its packages. This happens for
+     * instance when a reactor fragment has been replaced with its baseline, so the fragment resolves
+     * both to the reactor project and to the baseline jar.
+     */
+    static void addFragmentEntry(List<ClasspathEntry> classpath, ArtifactKey key, File location) {
+        ArtifactKey normalized = normalizedKey(key);
+        boolean onClasspath = classpath.stream().map(ClasspathEntry::getArtifactKey).filter(Objects::nonNull)
+                .map(OsgiBundleProject::normalizedKey).anyMatch(normalized::equals);
+        if (!onClasspath) {
+            classpath.add(new DefaultClasspathEntry(null, key, Collections.singletonList(location), null));
+        }
+    }
+
+    private static ArtifactKey normalizedKey(ArtifactKey key) {
+        return new DefaultArtifactKey(key.getType(), key.getId(), key.getVersion());
     }
 
     private void handleMissingExtraClasspathEntry(String entry, ClasspathDependenciesAction action) {
