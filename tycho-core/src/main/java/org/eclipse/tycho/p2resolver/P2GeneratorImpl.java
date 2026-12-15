@@ -97,7 +97,9 @@ import org.eclipse.tycho.p2maven.actions.ProductFile2;
 import org.eclipse.tycho.p2maven.tmp.BundlesAction;
 import org.osgi.framework.BundleException;
 
-@Named
+// "default" makes this the implementation for an unqualified P2Generator injection, even where the
+// DependencyMetadataGenerator subclasses are bound as a P2Generator too
+@Named("default")
 @Singleton
 public class P2GeneratorImpl extends AbstractMetadataGenerator implements P2Generator {
     private static final String[] SUPPORTED_TYPES = { PackagingType.TYPE_ECLIPSE_PLUGIN,
