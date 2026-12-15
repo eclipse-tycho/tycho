@@ -107,7 +107,7 @@ public class PomlessTest extends AbstractTychoIntegrationTest {
 		// - tycho.pomless.parent is considered
 		// - explicit pom.xml is always preferred
 
-		Verifier verifier = getVerifier("pomless-model", false, true);
+		Verifier verifier = getVerifier("pomless-model", true, true);
 		verifier.executeGoals(List.of("clean", "package"));
 		verifier.verifyErrorFreeLog();
 

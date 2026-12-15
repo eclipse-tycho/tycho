@@ -100,7 +100,7 @@ public class P2DirectorPluginTest extends AbstractTychoIntegrationTest {
 
 	@Test
 	public void testP2CacheIsDeleted() throws Exception {
-		Verifier verifier = getVerifier("product.deleteP2Cache", false);
+		Verifier verifier = getVerifier("product.deleteP2Cache", true);
 		verifier.executeGoal("package");
 		verifier.verifyErrorFreeLog();
 
@@ -125,7 +125,7 @@ public class P2DirectorPluginTest extends AbstractTychoIntegrationTest {
 
 	@Test
 	public void testP2CacheIsKeptByDefault() throws Exception {
-		Verifier verifier = getVerifier("product.keepP2Cache", false);
+		Verifier verifier = getVerifier("product.keepP2Cache", true);
 		verifier.executeGoal("package");
 		verifier.verifyErrorFreeLog();
 
