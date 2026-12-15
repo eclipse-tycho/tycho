@@ -9,7 +9,6 @@
 	
 	<properties>
 		<tycho-version>6.0.0-SNAPSHOT</tycho-version>
-		<target-platform>https://download.eclipse.org/releases/2025-09/</target-platform>
 	</properties>
 
 	<repositories>

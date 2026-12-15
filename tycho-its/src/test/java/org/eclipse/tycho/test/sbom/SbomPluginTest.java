@@ -28,7 +28,7 @@ public class SbomPluginTest extends AbstractTychoIntegrationTest {
 
 	@Test
 	public void testBuildWithProfile() throws Exception {
-		Verifier verifier = getVerifier("sbom-simple-product", false);
+		Verifier verifier = getVerifier("sbom-simple-product", true);
 		verifier.addCliOption("-Psbom-generation");
 		verifier.executeGoals(List.of("clean", "verify"));
 		verifier.verifyErrorFreeLog();

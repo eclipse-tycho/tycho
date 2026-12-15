@@ -22,7 +22,7 @@ public class WorkspaceReaderTest extends AbstractTychoIntegrationTest {
 
 	@Test
 	public void testWorkspaceReaderWithMavenArtefactInP2() throws Exception {
-		Verifier verifier = getVerifier("workspaceReader/dependencyFromMavenRepo", false, true);
+		Verifier verifier = getVerifier("workspaceReader/dependencyFromMavenRepo", true, true);
 		verifier.executeGoals(List.of("clean", "package"));
 		verifier.verifyErrorFreeLog();
 	}

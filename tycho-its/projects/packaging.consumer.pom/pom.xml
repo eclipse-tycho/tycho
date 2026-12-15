@@ -10,7 +10,6 @@
 	</modules>
 	<properties>
 		<tycho-version>3.0.0-SNAPSHOT</tycho-version>
-		<target-platform>https://download.eclipse.org/releases/2022-12/</target-platform>
 		<mapDependencies>false</mapDependencies>
 	</properties>
 	<repositories>
