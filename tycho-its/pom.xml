@@ -93,6 +93,11 @@
 					<failIfNoTests>true</failIfNoTests>
 					<systemPropertyVariables>
 						<it.cliOptions>${it.cliOptions}</it.cliOptions>
+						<!-- the fake FTP server of P2RepositoryFtpHandlerTest logs every command at info level, and the
+							test's own command handlers warn with a stack trace for each file the client probes but the
+							repository doesn't have -->
+						<org.slf4j.simpleLogger.log.org.mockftpserver>warn</org.slf4j.simpleLogger.log.org.mockftpserver>
+						<org.slf4j.simpleLogger.log.org.eclipse.tycho.test.p2Repository>error</org.slf4j.simpleLogger.log.org.eclipse.tycho.test.p2Repository>
 					</systemPropertyVariables>
 					<forkCount>${itest-forkcount}</forkCount>
 					<!-- the TestNG provider fragment (transitive dependency of tycho-surefire-plugin) registers
