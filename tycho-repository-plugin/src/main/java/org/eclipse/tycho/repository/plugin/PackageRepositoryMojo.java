@@ -32,7 +32,6 @@ import org.apache.maven.plugin.MojoExecution;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
 import org.apache.maven.plugin.logging.Log;
-import org.apache.maven.plugins.annotations.Component;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
 import org.apache.maven.project.MavenProject;
@@ -117,7 +116,7 @@ public class PackageRepositoryMojo extends AbstractMojo implements RepositoryCon
 	@Named("zip")
 	private ZipArchiver zipArchiver;
 
-	@Component(role = RepositoryGenerator.class)
+	@Inject
 	private Map<String, RepositoryGenerator> generators;
 
 	@Inject

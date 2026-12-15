@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2025 Christoph Läubrich and others.
+ * Copyright (c) 2025, 2026 Christoph Läubrich and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -24,12 +24,13 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
 
+import javax.inject.Inject;
+
 import org.apache.maven.artifact.Artifact;
 import org.apache.maven.plugin.AbstractMojo;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
 import org.apache.maven.plugin.logging.Log;
-import org.apache.maven.plugins.annotations.Component;
 import org.apache.maven.plugins.annotations.LifecyclePhase;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
@@ -48,13 +49,13 @@ import org.osgi.framework.Constants;
 @Mojo(name = "junit-platform", threadSafe = true, defaultPhase = LifecyclePhase.INTEGRATION_TEST, requiresProject = true, requiresDependencyCollection = ResolutionScope.TEST)
 public class JUnitPlatformMojo extends AbstractMojo {
 
-	@Component
+	@Inject
 	TychoProjectManager projectManager;
 
-	@Component
+	@Inject
 	MavenProject mavenProject;
 
-	@Component
+	@Inject
 	Map<String, OSGiFrameworkLauncher> launchers;
 
 	/**
