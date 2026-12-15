@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2010, 2020 SAP SE and others.
+ * Copyright (c) 2010, 2026 SAP SE and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -18,7 +18,6 @@ import javax.inject.Inject;
 
 import org.apache.maven.execution.MavenSession;
 import org.apache.maven.plugin.AbstractMojo;
-import org.apache.maven.plugins.annotations.Component;
 import org.apache.maven.plugins.annotations.Parameter;
 import org.apache.maven.project.MavenProject;
 import org.eclipse.tycho.BuildDirectory;
@@ -42,7 +41,7 @@ public abstract class AbstractP2Mojo extends AbstractMojo {
     @Parameter(property = TychoProperties.BUILD_QUALIFIER)
     private String qualifier;
 
-    @Component
+    @Inject
     protected TychoProjectManager projectManager;
 
     protected MavenProject getProject() {
