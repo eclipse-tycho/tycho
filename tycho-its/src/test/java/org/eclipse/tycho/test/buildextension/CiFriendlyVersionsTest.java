@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2022, 2023 Christoph Läubrich and others.
+ * Copyright (c) 2022, 2026 Christoph Läubrich and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -56,7 +56,7 @@ public class CiFriendlyVersionsTest extends AbstractTychoIntegrationTest {
 		verifier.verifyErrorFreeLog();
 		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMM");
 		File targetDir = new File(verifier.getBasedir(), "bundle/target");
-		String[] jarFiles = targetDir.list((dir, name) -> name.endsWith(".jar"));
+		String[] jarFiles = targetDir.list((_, name) -> name.endsWith(".jar"));
 		assertEquals(1, jarFiles.length);
 		File file = new File(targetDir, jarFiles[0]);
 		assertTrue(file.isFile(), file.getAbsolutePath() + " is not generated!");

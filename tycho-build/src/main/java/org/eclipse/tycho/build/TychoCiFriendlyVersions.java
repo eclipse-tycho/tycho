@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2022, 2023 Christoph Läubrich and others.
+ * Copyright (c) 2022, 2026 Christoph Läubrich and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -176,7 +176,7 @@ public class TychoCiFriendlyVersions implements ModelVersionProcessor {
 
 	private MavenProject getMavenProject(File pom) {
 
-		MavenProject project = rawProjectCache.computeIfAbsent(pom, file -> {
+		MavenProject project = rawProjectCache.computeIfAbsent(pom, _ -> {
 			// at this phase there are no projects, thats all we can offer for now...
 			MavenProject mavenProject = new MavenProject();
 			try {

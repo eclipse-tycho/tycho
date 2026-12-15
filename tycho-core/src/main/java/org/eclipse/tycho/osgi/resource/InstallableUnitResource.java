@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2023 Christoph Läubrich and others.
+ * Copyright (c) 2023, 2026 Christoph Läubrich and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -50,7 +50,7 @@ public class InstallableUnitResource implements Resource {
             if (RequiredCapability.isVersionRangeRequirement(requirement.getMatches())) {
                 InstallableUnitRequirement req = new InstallableUnitRequirement(
                         this, requirement);
-                requirementsMap.computeIfAbsent(req.getNamespace(), nil -> new ArrayList<>()).add(req);
+                requirementsMap.computeIfAbsent(req.getNamespace(), _ -> new ArrayList<>()).add(req);
             }
         }
         //TODO <directive name='effective' value='meta'/> for meta requirements?!
@@ -63,11 +63,11 @@ public class InstallableUnitResource implements Resource {
         for (IProvidedCapability capability : capabilities) {
             InstallableUnitCapability cap = new InstallableUnitCapability(InstallableUnitResource.this,
                     capability);
-            capabilitiesMap.computeIfAbsent(cap.getNamespace(), nil -> new ArrayList<>()).add(cap);
+            capabilitiesMap.computeIfAbsent(cap.getNamespace(), _ -> new ArrayList<>()).add(cap);
         }
         for (IArtifactDescriptor descriptor : artifacts) {
             ArtifactDescriptorRepositoryContentCapability cap = new ArtifactDescriptorRepositoryContentCapability(this, descriptor, artifactRepository);
-            capabilitiesMap.computeIfAbsent(cap.getNamespace(), nil -> new ArrayList<>()).add(cap);
+            capabilitiesMap.computeIfAbsent(cap.getNamespace(), _ -> new ArrayList<>()).add(cap);
         }
     }
 

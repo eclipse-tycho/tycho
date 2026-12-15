@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2009, 2022 IBM Corporation and others.
+ * Copyright (c) 2009, 2026 IBM Corporation and others.
  *
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
@@ -128,7 +128,7 @@ public class RecreateRepositoryApplication extends AbstractApplication {
 
         IFileArtifactRepository simple = (IFileArtifactRepository) repository;
         MultiStatus multiStatus = new MultiStatus(getClass(), 0, "Problem while recreate repository");
-        repository.executeBatch(m -> {
+        repository.executeBatch(_ -> {
             for (IArtifactKey key : repoMap.keySet()) {
                 IArtifactDescriptor[] descriptors = repoMap.get(key);
 

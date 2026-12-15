@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2010, 2020 SAP AG and others.
+ * Copyright (c) 2010, 2026 SAP AG and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -223,7 +223,7 @@ public class ReactorProjectStub extends ReactorProjectIdentities implements Reac
     @SuppressWarnings("unchecked")
     @Override
     public <T> T computeContextValue(String key, Supplier<T> initalValueSupplier) {
-        return (T) contextValues.computeIfAbsent(key, x -> initalValueSupplier.get());
+        return (T) contextValues.computeIfAbsent(key, _ -> initalValueSupplier.get());
     }
 
 }

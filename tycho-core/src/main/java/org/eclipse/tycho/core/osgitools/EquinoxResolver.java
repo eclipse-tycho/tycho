@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2008, 2021 Sonatype Inc. and others.
+ * Copyright (c) 2008, 2026 Sonatype Inc. and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -288,7 +288,7 @@ public class EquinoxResolver implements DependenciesResolver {
 
             @Override
             public ResolverHookFactory getResolverHookFactory() {
-                return triggers -> new ResolverHook() {
+                return _ -> new ResolverHook() {
                     @Override
                     public void filterSingletonCollisions(BundleCapability singleton,
                             Collection<BundleCapability> collisionCandidates) {
@@ -314,7 +314,7 @@ public class EquinoxResolver implements DependenciesResolver {
 
             @Override
             public ModuleCollisionHook getModuleCollisionHook() {
-                return (operationType, target, collisionCandidates) -> {
+                return (_, _, _) -> {
                     // do nothing as collision (same SymbolicName+version) are not supported by Tycho anyway
                 };
             }

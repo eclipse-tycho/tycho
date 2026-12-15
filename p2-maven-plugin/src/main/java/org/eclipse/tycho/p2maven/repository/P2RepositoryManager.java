@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2022, 2025 Christoph Läubrich and others.
+ * Copyright (c) 2022, 2026 Christoph Läubrich and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -135,7 +135,7 @@ public class P2RepositoryManager {
 			throws ProvisionException {
 		IArtifactRepository mirror = createLocalArtifactRepository(targetLocation, repository.getName(),
 				repository.getProperties());
-		IStatus result = mirror.executeBatch(m -> {
+		IStatus result = mirror.executeBatch(_ -> {
 			// Copy artifacts to modifiable output repository
 			repository.query(ArtifactKeyQuery.ALL_KEYS, null).stream().map(a -> repository.getArtifactDescriptors(a))
 					.forEach(a -> mirror.addDescriptors(a, null));
@@ -204,7 +204,7 @@ public class P2RepositoryManager {
 			throws ProvisionException {
 		IMetadataRepository mirror = createLocalMetadataRepository(targetLocation, repository.getName(),
 				repository.getProperties());
-		IStatus result = mirror.executeBatch(m -> {
+		IStatus result = mirror.executeBatch(_ -> {
 			// Copy units to modifiable output repository
 			repository.query(QueryUtil.ALL_UNITS, null).stream().map(List::of).forEach(mirror::addInstallableUnits);
 		}, null);

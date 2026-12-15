@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2023 Christoph Läubrich and others.
+ * Copyright (c) 2023, 2026 Christoph Läubrich and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -256,7 +256,7 @@ public class BndTestMojo extends AbstractTestMojo {
         try {
             ReproducibleUtils.storeProperties(properties, runfile.toPath());
             String javaExecutable = getJavaExecutable();
-            int returncode = container.execute(runfile, "testing", work, (file, bndrun, run) -> {
+            int returncode = container.execute(runfile, "testing", work, (_, _, run) -> {
                 if (new File(javaExecutable).isFile()) {
                     run.setProperty("java", javaExecutable);
                 }

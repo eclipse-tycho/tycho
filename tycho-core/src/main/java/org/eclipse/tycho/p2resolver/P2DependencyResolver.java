@@ -252,7 +252,7 @@ public class P2DependencyResolver implements DependencyResolver {
         Map<DependencyMetadataType, Set<IInstallableUnit>> typeMap = new TreeMap<>();
         for (IDependencyMetadata value : dependencyMetadata) {
             for (DependencyMetadataType type : DependencyMetadataType.values()) {
-                typeMap.computeIfAbsent(type, t -> new LinkedHashSet<>()).addAll(value.getDependencyMetadata(type));
+                typeMap.computeIfAbsent(type, _ -> new LinkedHashSet<>()).addAll(value.getDependencyMetadata(type));
             }
         }
         return new DefaultReactorProject(project) {

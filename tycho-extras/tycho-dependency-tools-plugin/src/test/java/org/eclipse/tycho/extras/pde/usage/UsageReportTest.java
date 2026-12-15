@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2025 Christoph Läubrich and others.
+ * Copyright (c) 2025, 2026 Christoph Läubrich and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -67,13 +67,13 @@ public class UsageReportTest {
         TargetDefinitionResolver resolver = createMockResolver(targetDef, content);
 
         // Analyze the target
-        report.analyzeLocations(targetDef, resolver, (l, e) -> {
+        report.analyzeLocations(targetDef, resolver, (_, _) -> {
         });
 
         // Mark unit A as used
         MavenProject project = createMockProject("project1");
         report.usedUnits.add(unitA);
-        report.projectUsage.computeIfAbsent(project, k -> new HashSet<>()).add(unitA);
+        report.projectUsage.computeIfAbsent(project, _ -> new HashSet<>()).add(unitA);
 
         // Verify unit A is recognized as directly used (not indirectly)
         assertFalse(report.isUsedIndirectly(unitA), "Unit A should be directly used, not indirectly");
@@ -114,13 +114,13 @@ public class UsageReportTest {
         TargetDefinitionResolver resolver = createMockResolver(targetDef, content);
 
         // Analyze the target using the proper API
-        report.analyzeLocations(targetDef, resolver, (l, e) -> {
+        report.analyzeLocations(targetDef, resolver, (_, _) -> {
         });
 
         // Mark only Y as used (not A)
         report.usedUnits.add(unitY);
         MavenProject project = createMockProject("project1");
-        report.projectUsage.computeIfAbsent(project, k -> new HashSet<>()).add(unitY);
+        report.projectUsage.computeIfAbsent(project, _ -> new HashSet<>()).add(unitY);
 
         // Verify A is recognized as indirectly used
         assertTrue(report.isUsedIndirectly(unitA), "Unit A should be indirectly used because Y is used");
@@ -172,7 +172,7 @@ public class UsageReportTest {
         TargetDefinitionResolver resolver = createMockResolver(targetDef, content);
 
         // Analyze the target using the proper API
-        report.analyzeLocations(targetDef, resolver, (l, e) -> {
+        report.analyzeLocations(targetDef, resolver, (_, _) -> {
         });
 
         // Nothing is used
@@ -224,13 +224,13 @@ public class UsageReportTest {
         TargetDefinitionResolver resolver = createMockResolver(targetDef, content);
 
         // Analyze the target using the proper API
-        report.analyzeLocations(targetDef, resolver, (l, e) -> {
+        report.analyzeLocations(targetDef, resolver, (_, _) -> {
         });
 
         // Mark only X as used
         report.usedUnits.add(unitX);
         MavenProject project = createMockProject("project1");
-        report.projectUsage.computeIfAbsent(project, k -> new HashSet<>()).add(unitX);
+        report.projectUsage.computeIfAbsent(project, _ -> new HashSet<>()).add(unitX);
 
         // Verify both A and B are indirectly used
         assertTrue(report.isUsedIndirectly(unitA), "Unit A should be indirectly used");
@@ -274,7 +274,7 @@ public class UsageReportTest {
         TargetDefinitionResolver resolver = createMockResolver(targetDef, content);
 
         // Analyze the target using the proper API
-        report.analyzeLocations(targetDef, resolver, (l, e) -> {
+        report.analyzeLocations(targetDef, resolver, (_, _) -> {
         });
 
         // Verify provenance for root unit
@@ -325,7 +325,7 @@ public class UsageReportTest {
         TargetDefinitionResolver resolver = createMockResolver(targetDef, content);
 
         // Analyze the target using the proper API
-        report.analyzeLocations(targetDef, resolver, (l, e) -> {
+        report.analyzeLocations(targetDef, resolver, (_, _) -> {
         });
 
         // Get shortest path from root to B
@@ -372,15 +372,15 @@ public class UsageReportTest {
         TargetDefinitionResolver resolver = createMockResolver(targetDef, content);
 
         // Analyze the target
-        report.analyzeLocations(targetDef, resolver, (l, e) -> {
+        report.analyzeLocations(targetDef, resolver, (_, _) -> {
         });
 
         // Mark A and C as used
         MavenProject project = createMockProject("project1");
         report.usedUnits.add(unitA);
         report.usedUnits.add(unitC);
-        report.projectUsage.computeIfAbsent(project, k -> new HashSet<>()).add(unitA);
-        report.projectUsage.computeIfAbsent(project, k -> new HashSet<>()).add(unitC);
+        report.projectUsage.computeIfAbsent(project, _ -> new HashSet<>()).add(unitA);
+        report.projectUsage.computeIfAbsent(project, _ -> new HashSet<>()).add(unitC);
 
         // Collect report output
         List<String> reportLines = new ArrayList<>();
@@ -442,7 +442,7 @@ public class UsageReportTest {
         };
 
         // Analyze targetA which references targetB
-        report.analyzeLocations(targetA, resolver, (l, e) -> {
+        report.analyzeLocations(targetA, resolver, (_, _) -> {
         });
 
         // Verify that targetB is tracked as referenced by targetA
@@ -536,15 +536,15 @@ public class UsageReportTest {
         };
 
         // Analyze targetA which will also analyze targetB
-        report.analyzeLocations(targetA, resolver, (l, e) -> {
+        report.analyzeLocations(targetA, resolver, (_, _) -> {
         });
 
         // Mark both units as used
         MavenProject project = createMockProject("project1");
         report.usedUnits.add(unitA);
         report.usedUnits.add(unitB);
-        report.projectUsage.computeIfAbsent(project, k -> new HashSet<>()).add(unitA);
-        report.projectUsage.computeIfAbsent(project, k -> new HashSet<>()).add(unitB);
+        report.projectUsage.computeIfAbsent(project, _ -> new HashSet<>()).add(unitA);
+        report.projectUsage.computeIfAbsent(project, _ -> new HashSet<>()).add(unitB);
 
         // Generate report using TreeLayout
         List<String> reportLines = new ArrayList<>();
@@ -625,15 +625,15 @@ public class UsageReportTest {
         TargetDefinitionResolver resolver = createMockResolver(targetDef, content);
 
         // Analyze the target using the proper API
-        report.analyzeLocations(targetDef, resolver, (l, e) -> {
+        report.analyzeLocations(targetDef, resolver, (_, _) -> {
         });
 
         // Mark X and Y as used
         MavenProject project = createMockProject("project1");
         report.usedUnits.add(unitX);
         report.usedUnits.add(unitY);
-        report.projectUsage.computeIfAbsent(project, k -> new HashSet<>()).add(unitX);
-        report.projectUsage.computeIfAbsent(project, k -> new HashSet<>()).add(unitY);
+        report.projectUsage.computeIfAbsent(project, _ -> new HashSet<>()).add(unitX);
+        report.projectUsage.computeIfAbsent(project, _ -> new HashSet<>()).add(unitY);
 
         // Collect report output
         List<String> reportLines = new ArrayList<>();

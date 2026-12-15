@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2012, 2022 SAP SE and others.
+ * Copyright (c) 2012, 2026 SAP SE and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -130,7 +130,7 @@ public abstract class ArtifactRepositoryBaseImpl<ArtifactDescriptorT extends IAr
     @Override
     @SuppressWarnings("unchecked")
     public final IQueryable<IArtifactDescriptor> descriptorQueryable() {
-        return (query, monitor) -> query.perform((Iterator<IArtifactDescriptor>) flattenedValues().iterator());
+        return (query, _) -> query.perform((Iterator<IArtifactDescriptor>) flattenedValues().iterator());
     }
 
     protected final Stream<ArtifactDescriptorT> flattenedValues() {
@@ -165,7 +165,7 @@ public abstract class ArtifactRepositoryBaseImpl<ArtifactDescriptorT extends IAr
 
     protected final void internalAddInternalDescriptor(ArtifactDescriptorT internalDescriptor) {
         Set<ArtifactDescriptorT> descriptorsForKey = descriptorsMap.computeIfAbsent(internalDescriptor.getArtifactKey(),
-                k -> ConcurrentHashMap.newKeySet());
+                _ -> ConcurrentHashMap.newKeySet());
         descriptorsForKey.add(internalDescriptor);
     }
 
@@ -174,7 +174,7 @@ public abstract class ArtifactRepositoryBaseImpl<ArtifactDescriptorT extends IAr
         IArtifactDescriptor comparableDescriptor = getComparableDescriptor(descriptor);
 
         IArtifactKey artifactKey = comparableDescriptor.getArtifactKey();
-        descriptorsMap.computeIfPresent(artifactKey, (k, descriptors) -> {
+        descriptorsMap.computeIfPresent(artifactKey, (_, descriptors) -> {
             descriptors.remove(comparableDescriptor);
             return descriptors.isEmpty() ? null : descriptors;
         });

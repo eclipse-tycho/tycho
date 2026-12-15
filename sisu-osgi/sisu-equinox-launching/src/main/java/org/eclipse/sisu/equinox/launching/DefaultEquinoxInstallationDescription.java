@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2008, 2021 Sonatype Inc. and others.
+ * Copyright (c) 2008, 2026 Sonatype Inc. and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -130,7 +130,7 @@ public class DefaultEquinoxInstallationDescription implements EquinoxInstallatio
         if (reference.getLocation() == null) {
             throw new IllegalArgumentException("Location of BundleReference is null");
         }
-        bundles.computeIfAbsent(reference.getId(), k -> new TreeMap<>()).put(new Version(reference.getVersion()),
+        bundles.computeIfAbsent(reference.getId(), _ -> new TreeMap<>()).put(new Version(reference.getVersion()),
                 reference);
     }
 

@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2020 Christoph Läubrich and others.
+ * Copyright (c) 2020, 2026 Christoph Läubrich and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -115,7 +115,7 @@ public final class FileArtifactRepository extends AbstractArtifactRepository imp
 
     @Override
     public IQueryable<IArtifactDescriptor> descriptorQueryable() {
-        return (query, monitor) -> query.perform(descriptorSupplier.get());
+        return (query, _) -> query.perform(descriptorSupplier.get());
     }
 
     @Override

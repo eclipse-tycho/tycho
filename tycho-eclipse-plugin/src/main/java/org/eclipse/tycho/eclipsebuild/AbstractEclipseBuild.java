@@ -44,7 +44,7 @@ public abstract class AbstractEclipseBuild<Result extends EclipseBuildResult>
 
 	@Override
 	public final Result call() throws Exception {
-		Platform.addLogListener((status, plugin) -> debug(status.toString()));
+		Platform.addLogListener((status, _) -> debug(status.toString()));
 		disableAutoBuild();
 		deleteAllProjects();
 		IProject project = importProject();

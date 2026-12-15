@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2011, 2017 Sonatype Inc. and others.
+ * Copyright (c) 2011, 2026 Sonatype Inc. and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -58,7 +58,7 @@ public abstract class VersionUpdater {
     private Collection<ProjectMetadata> projects;
 
     static {
-        VersionAdaptor bundleVersionAdaptor = (project, logger) -> {
+        VersionAdaptor bundleVersionAdaptor = (project, _) -> {
             File manifestFile = new File(project.getBasedir(), JarFile.MANIFEST_NAME);
             if (manifestFile.isFile()) {
                 MutableBundleManifest manifest = MutableBundleManifest.read(manifestFile);
@@ -75,7 +75,7 @@ public abstract class VersionUpdater {
         updaters.put(PackagingType.TYPE_ECLIPSE_PLUGIN, bundleVersionAdaptor);
         updaters.put(PackagingType.TYPE_ECLIPSE_TEST_PLUGIN, bundleVersionAdaptor);
 
-        updaters.put(PackagingType.TYPE_ECLIPSE_FEATURE, (project, logger) -> {
+        updaters.put(PackagingType.TYPE_ECLIPSE_FEATURE, (project, _) -> {
             Feature feature = Feature.read(new File(project.getBasedir(), Feature.FEATURE_XML));
             return feature.getVersion();
         });
@@ -90,7 +90,7 @@ public abstract class VersionUpdater {
             return product.getVersion();
         };
         updaters.put(PackagingType.TYPE_ECLIPSE_REPOSITORY, productVersionAdapter);
-        updaters.put(PackagingType.TYPE_P2_IU, (project, logger) -> {
+        updaters.put(PackagingType.TYPE_P2_IU, (project, _) -> {
             IU iu = IU.loadIU(project.getBasedir());
             return iu.getVersion();
         });

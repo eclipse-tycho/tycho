@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2019, 2021 Guillaume Dufour and others.
+ * Copyright (c) 2019, 2026 Guillaume Dufour and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -58,7 +58,7 @@ public class RepoRefLocationP2RepositoryIntegrationTest extends AbstractTychoInt
 		// target-definition with IU-location so that it can be added automatically,
 		// which is the main use-case.
 		List<RepositoryReference> allRepositoryReferences = buildAndGetRepositoryReferences(
-				"/p2Repository.repositoryRef.filter", c -> {
+				"/p2Repository.repositoryRef.filter", _ -> {
 				});
 		assertEquals(4, allRepositoryReferences.size());
 		assertEquals(Set.of( //
@@ -76,7 +76,7 @@ public class RepoRefLocationP2RepositoryIntegrationTest extends AbstractTychoInt
 		// target-definition with IU-location so that it can be added automatically,
 		// which is the main use-case.
 		List<RepositoryReference> allRepositoryReferences = buildAndGetRepositoryReferences(
-				"/p2Repository.repositoryRef.filter.providing", c -> {
+				"/p2Repository.repositoryRef.filter.providing", _ -> {
 				});
 
 		assertEquals(4, allRepositoryReferences.size(),

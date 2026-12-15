@@ -302,7 +302,7 @@ public class BndMavenLifecycleParticipant extends AbstractMavenLifecycleParticip
 	}
 
 	private static Set<String> getProjectSet(MavenProject mavenProject, Map<MavenProject, Set<String>> dependencyMap) {
-		Set<String> set = dependencyMap.computeIfAbsent(mavenProject, nil -> new HashSet<>());
+		Set<String> set = dependencyMap.computeIfAbsent(mavenProject, _ -> new HashSet<>());
 		mavenProject.getDependencies().stream().map(d -> getKey(d)).forEach(set::add);
 		return set;
 	}

@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2025 Christoph Läubrich and others.
+ * Copyright (c) 2025, 2026 Christoph Läubrich and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -89,7 +89,7 @@ class ProjectDependencyClosureGraph implements ProjectDependencyClosure {
 			throws CoreException {
 		List<CoreException> errors = new CopyOnWriteArrayList<>();
 		Map<MavenProject, ProjectDependencies> result = new ConcurrentHashMap<>();
-		projects.parallelStream().unordered().takeWhile(nil -> errors.isEmpty()).forEach(project -> {
+		projects.parallelStream().unordered().takeWhile(_ -> errors.isEmpty()).forEach(project -> {
 			try {
 				ProjectDependencies projectDependencies = computeProjectDependencies(
 						Set.copyOf(projectIUMap.get(project)), avaiableIUs);

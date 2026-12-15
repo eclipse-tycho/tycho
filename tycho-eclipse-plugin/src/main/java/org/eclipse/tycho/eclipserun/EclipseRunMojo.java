@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2011, 2025 Sonatype Inc. and others.
+ * Copyright (c) 2011, 2026 Sonatype Inc. and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -398,7 +398,7 @@ public class EclipseRunMojo extends AbstractMojo {
 	public void runEclipse(EquinoxInstallation runtime) throws MojoExecutionException {
 		try {
 			File workspace = new File(work, "data").getAbsoluteFile();
-			synchronized (WORKSPACE_LOCKS.computeIfAbsent(workspace.getAbsolutePath(), k -> new Object())) {
+			synchronized (WORKSPACE_LOCKS.computeIfAbsent(workspace.getAbsolutePath(), _ -> new Object())) {
 				if (clearWorkspaceBeforeLaunch) {
 					FileUtils.deleteDirectory(workspace);
 				}

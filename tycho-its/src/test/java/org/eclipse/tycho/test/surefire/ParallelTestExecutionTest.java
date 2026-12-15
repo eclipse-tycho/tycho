@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2012, 2023 SAP AG and others.
+ * Copyright (c) 2012, 2026 SAP AG and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -42,7 +42,7 @@ public class ParallelTestExecutionTest extends AbstractTychoIntegrationTest {
 		File surefireReportsDir = new File(verifier.getBasedir(), "target/surefire-reports");
 		assertTrue(surefireReportsDir.isDirectory());
 		File[] surefireXmlReports = surefireReportsDir
-				.listFiles((FilenameFilter) (dir, name) -> name.startsWith("TEST-") && name.endsWith(".xml"));
+				.listFiles((FilenameFilter) (_, name) -> name.startsWith("TEST-") && name.endsWith(".xml"));
 		assertEquals(2, surefireXmlReports.length);
 		Set<String> actualTests = extractExecutedTests(surefireXmlReports);
 		Set<String> expectedTests = new HashSet<>(

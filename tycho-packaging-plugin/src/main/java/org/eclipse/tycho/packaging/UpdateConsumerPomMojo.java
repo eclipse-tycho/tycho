@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2022 Christoph Läubrich and others.
+ * Copyright (c) 2022, 2026 Christoph Läubrich and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -334,7 +334,7 @@ public class UpdateConsumerPomMojo extends AbstractMojo {
 				Optional<Path> path = ArtifactCoordinateResolver.getPath(dep);
 				if (path.isPresent()) {
 					Optional<Dependency> resolved = resolvedDependencies
-							.computeIfAbsent(path.get().normalize().toString(), nil -> {
+							.computeIfAbsent(path.get().normalize().toString(), _ -> {
 								return Arrays.stream(resolver.split(",")).map(String::strip)
 										.map(artifactCoordinateResolvers::get).filter(Objects::nonNull)
 										.flatMap(resolver -> resolver.resolve(dep, project, session).stream())

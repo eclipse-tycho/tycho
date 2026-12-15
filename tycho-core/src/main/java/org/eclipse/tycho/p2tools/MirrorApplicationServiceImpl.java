@@ -506,7 +506,7 @@ public class MirrorApplicationServiceImpl implements MirrorApplicationService {
                 toMirror.addAll(unit.getArtifacts());
             }
         }, null));
-        multiStatus.add(destinationArtifactRepository.executeBatch(monitor -> {
+        multiStatus.add(destinationArtifactRepository.executeBatch(_ -> {
             Mirroring mirroring = new Mirroring(sourceArtifactRepository, destinationArtifactRepository, true);
             mirroring.setCompare(false);
             mirroring.setValidate(false);

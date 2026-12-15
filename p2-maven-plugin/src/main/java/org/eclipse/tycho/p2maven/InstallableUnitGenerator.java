@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2022 Christoph Läubrich and others.
+ * Copyright (c) 2022, 2026 Christoph Läubrich and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -120,7 +120,7 @@ public class InstallableUnitGenerator {
 		Objects.requireNonNull(session);
 		List<CoreException> errors = new CopyOnWriteArrayList<>();
 		Map<MavenProject, Collection<IInstallableUnit>> result = new ConcurrentHashMap<>();
-		projects.parallelStream().unordered().takeWhile(nil -> errors.isEmpty()).forEach(project -> {
+		projects.parallelStream().unordered().takeWhile(_ -> errors.isEmpty()).forEach(project -> {
 			try {
 				result.put(project, getInstallableUnits(project, session, false));
 			} catch (CoreException e) {
@@ -307,7 +307,7 @@ public class InstallableUnitGenerator {
 	}
 
 	public Collection<IInstallableUnit> getInstallableUnits(Artifact artifact) {
-		return artifactUnitMap.computeIfAbsent(artifact, x -> new ArtifactUnits()).getUnits(artifact);
+		return artifactUnitMap.computeIfAbsent(artifact, _ -> new ArtifactUnits()).getUnits(artifact);
 	}
 
 	/**

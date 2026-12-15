@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2012, 2022 SAP AG and others.
+ * Copyright (c) 2012, 2026 SAP AG and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -111,7 +111,7 @@ public class DefaultMavenRepositorySettings implements MavenRepositorySettings {
 		if (serverSettings == null) {
 			URI url = location.getURL();
 			Map<String, Server> servers = settings.getServers().stream() // more efficient for many id lookups
-					.collect(Collectors.toMap(Server::getId, s -> s, (s1, s2) -> s1));
+					.collect(Collectors.toMap(Server::getId, s -> s, (s1, _) -> s1));
 			serverSettings = Stream.concat(Stream.of(url), parentPathURLs(url)) //
 					.map(URI::toString).map(u -> u.startsWith("//") ? u.substring(2) : u) //
 					.map(servers::get).filter(Objects::nonNull).findFirst().orElse(null);

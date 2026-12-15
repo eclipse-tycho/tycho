@@ -109,7 +109,7 @@ public class InstallableUnitSlicer {
 		for (IInstallableUnit iu : avaiableIUs.query(QueryUtil.ALL_UNITS, new NullProgressMonitor()).toSet()) {
 			for (IRequirement requirement : collect) {
 				if (iu.satisfies(requirement)) {
-					result.computeIfAbsent(requirement, nil -> new ArrayList<>()).add(iu);
+					result.computeIfAbsent(requirement, _ -> new ArrayList<>()).add(iu);
 				}
 			}
 		}

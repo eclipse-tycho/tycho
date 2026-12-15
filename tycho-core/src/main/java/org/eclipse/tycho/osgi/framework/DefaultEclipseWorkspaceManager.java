@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2023 Christoph Läubrich and others.
+ * Copyright (c) 2023, 2026 Christoph Läubrich and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -45,8 +45,8 @@ public class DefaultEclipseWorkspaceManager implements EclipseWorkspaceManager {
     public <T> EclipseWorkspace<T> getWorkspace(T key) {
         Thread currentThread = Thread.currentThread();
         synchronized (cache) {
-            return (EclipseWorkspace<T>) cache.computeIfAbsent(currentThread, t -> new ConcurrentHashMap<>())
-                    .computeIfAbsent(key, x -> {
+            return (EclipseWorkspace<T>) cache.computeIfAbsent(currentThread, _ -> new ConcurrentHashMap<>())
+                    .computeIfAbsent(key, _ -> {
                         try {
                             EclipseWorkspace<T> workspace = new EclipseWorkspace<>(
                                     Files.createTempDirectory("eclipseWorkspace"), key, currentThread);

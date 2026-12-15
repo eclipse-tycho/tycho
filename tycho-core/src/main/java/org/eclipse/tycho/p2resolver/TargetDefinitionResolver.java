@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2011, 2022 SAP SE and others.
+ * Copyright (c) 2011, 2026 SAP SE and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -163,7 +163,7 @@ public final class TargetDefinitionResolver {
                     URI location = resolveRepositoryLocation(repository.getLocation());
                     String key = location.normalize().toASCIIString();
                     locations.add(
-                            uriRepositories.computeIfAbsent(key, s -> new URITargetDefinitionContent(provisioningAgent,
+                            uriRepositories.computeIfAbsent(key, _ -> new URITargetDefinitionContent(provisioningAgent,
                                     location, repository.getId(), followReferences, logger)));
                 }
                 IQueryable<IInstallableUnit> locationUnits = QueryUtil.compoundQueryable(locations);
@@ -183,7 +183,7 @@ public final class TargetDefinitionResolver {
                 if (fileLocation.exists()) {
                     FileTargetDefinitionContent fileRepositoryRolver = fileRepositories.computeIfAbsent(
                             fileLocation.getAbsolutePath(),
-                            key -> new FileTargetDefinitionContent(provisioningAgent, fileLocation));
+                            _ -> new FileTargetDefinitionContent(provisioningAgent, fileLocation));
                     IQueryResult<IInstallableUnit> result;
                     if (pathLocation instanceof DirectoryLocation || pathLocation instanceof ProfileLocation) {
                         result = fileRepositoryRolver.query(QueryUtil.ALL_UNITS, new LoggingProgressMonitor(logger));

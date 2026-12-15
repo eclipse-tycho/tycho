@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2025 Christoph Läubrich and others.
+ * Copyright (c) 2025, 2026 Christoph Läubrich and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -76,7 +76,7 @@ public class ImportPackageChecker extends DependencyChecker {
 		}
 		matchedPackageVersion.filter(v -> v.isOSGiCompatible()).ifPresent(v -> {
 			Version current = new Version(v.toString());
-			allVersions.computeIfAbsent(packageName, nil -> new TreeSet<>()).add(current);
+			allVersions.computeIfAbsent(packageName, _ -> new TreeSet<>()).add(current);
 			lowestVersion.put(packageName, current);
 		});
 		VersionRange versionRange = VersionRange.valueOf(packageVersion);
@@ -102,7 +102,7 @@ public class ImportPackageChecker extends DependencyChecker {
 			if (version == null) {
 				continue;
 			}
-			if (!allVersions.computeIfAbsent(packageName, nil -> new TreeSet<>()).add(version)) {
+			if (!allVersions.computeIfAbsent(packageName, _ -> new TreeSet<>()).add(version)) {
 				continue;
 			}
 			Path artifact = v.getArtifact();

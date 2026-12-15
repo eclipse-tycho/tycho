@@ -127,11 +127,11 @@ public class P2RepositoryDataManipulator {
 
 		if (repository.isArtifact()) {
 			modifyOutputRepository(manager.getArtifactRepository(location.getURL(), location.getId()), outputLocation,
-					manager::mirrorArtifactRepositoryData, r -> r.executeBatch(m -> modification.accept(r), null));
+					manager::mirrorArtifactRepositoryData, r -> r.executeBatch(_ -> modification.accept(r), null));
 		}
 		if (repository.isMetadata()) {
 			modifyOutputRepository(manager.getMetadataRepository(location.getURL(), location.getId()), outputLocation,
-					manager::mirrorMetadataRepository, r -> r.executeBatch(m -> modification.accept(r), null));
+					manager::mirrorMetadataRepository, r -> r.executeBatch(_ -> modification.accept(r), null));
 		}
 		xzCompress(repository);
 	}

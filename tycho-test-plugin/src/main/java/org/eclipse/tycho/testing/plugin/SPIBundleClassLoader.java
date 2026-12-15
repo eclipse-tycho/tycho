@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2025 Christoph Läubrich and others.
+ * Copyright (c) 2025, 2026 Christoph Läubrich and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -93,7 +93,7 @@ class SPIBundleClassLoader extends ClassLoader {
 		if (name.startsWith(META_INF_SERVICES)) {
 			Bundle caller = getCallerBundle();
 			if (isValidCaller(name, caller)) {
-				List<SPIMapping> spis = mappings.computeIfAbsent(name, spi -> {
+				List<SPIMapping> spis = mappings.computeIfAbsent(name, _ -> {
 					String serviceName = name.substring(META_INF_SERVICES.length());
 					logger.accept("searching for SPI services " + serviceName + " ...");
 					List<SPIMapping> list = new ArrayList<>();

@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2025 Christoph Läubrich and others.
+ * Copyright (c) 2025, 2026 Christoph Läubrich and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -92,7 +92,7 @@ public abstract class DependencyChecker {
 		Map<MethodSignature, Collection<String>> references = new HashMap<>();
 		for (ClassUsage usage : usages) {
 			usage.signatures().filter(ms -> packageName.equals(ms.packageName())).forEach(sig -> {
-				references.computeIfAbsent(sig, nil -> new TreeSet<>()).addAll(usage.classRef(sig));
+				references.computeIfAbsent(sig, _ -> new TreeSet<>()).addAll(usage.classRef(sig));
 			});
 		}
 		return references;

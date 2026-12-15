@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2018 Red Hat Inc. and others.
+ * Copyright (c) 2018, 2026 Red Hat Inc. and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -69,7 +69,7 @@ public class DownloadStatsTest extends AbstractTychoIntegrationTest {
 	private static List<String> captureDownloadStatsFromArtifactsXml(Document document,
 			Predicate<Element> elementFilter) {
 		if (elementFilter == null) {
-			elementFilter = o -> true;
+			elementFilter = _ -> true;
 		}
 		List<String> downloadStats = new ArrayList<>();
 		for (Element element : document.root().childElement("artifacts").orElse(null).childElements("artifact")

@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2008, 2021 Sonatype Inc. and others.
+ * Copyright (c) 2008, 2026 Sonatype Inc. and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -71,7 +71,7 @@ public abstract class ArtifactCollection implements DependencyArtifacts {
 
     public void addArtifactFile(ArtifactKey key, String classifier, Supplier<File> location,
             Collection<IInstallableUnit> installableUnits) {
-        addArtifact(new DefaultArtifactDescriptor(key, whatever -> location.get(), null, classifier, installableUnits));
+        addArtifact(new DefaultArtifactDescriptor(key, _ -> location.get(), null, classifier, installableUnits));
     }
 
     public void addArtifact(ArtifactDescriptor artifact) {
@@ -151,7 +151,7 @@ public abstract class ArtifactCollection implements DependencyArtifacts {
         ArtifactDescriptor normalizedArtifact = location != null
                 ? new DefaultArtifactDescriptor(normalizedKey, location, artifact.getMavenProject(),
                         artifact.getClassifier(), units)
-                : new DefaultArtifactDescriptor(normalizedKey, thisArtifact -> {
+                : new DefaultArtifactDescriptor(normalizedKey, _ -> {
                     File resolvedLocation = artifact.getLocation(true);
                     return resolvedLocation;
                 }, artifact.getMavenProject(), artifact.getClassifier(), units);

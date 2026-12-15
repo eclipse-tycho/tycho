@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2000, 2021 IBM Corporation and others.
+ * Copyright (c) 2000, 2026 IBM Corporation and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -157,7 +157,7 @@ public class DefaultDependencyComputer implements DependencyComputer {
 
         public void add(ModuleCapability packageCapability) {
             AccessRule rule = createRule(consumerHost, packageCapability);
-            visiblePackages.computeIfAbsent(packageCapability.getResource(), m -> new LinkedHashSet<>()).add(rule);
+            visiblePackages.computeIfAbsent(packageCapability.getResource(), _ -> new LinkedHashSet<>()).add(rule);
         }
 
         public Collection<AccessRule> getInclusions(BundleRevision module) {
@@ -367,7 +367,7 @@ public class DefaultDependencyComputer implements DependencyComputer {
     private void addAggregatePackageSource(ModuleCapability packageCap, String packageName, ModuleWire wire,
             Map<String, Set<ModuleCapability>> packages,
             Map<ModuleWiring, Map<String, Set<ModuleCapability>>> allSources) {
-        Set<ModuleCapability> packageSources = packages.computeIfAbsent(packageName, p -> new LinkedHashSet<>());
+        Set<ModuleCapability> packageSources = packages.computeIfAbsent(packageName, _ -> new LinkedHashSet<>());
         packageSources.add(packageCap);
         // Tycho-specific: Case of split package with fragment, not part of `getPackages` console command but necessary for Tycho
         for (ModuleWire fragmentWire : packageCap.getResource().getWiring()

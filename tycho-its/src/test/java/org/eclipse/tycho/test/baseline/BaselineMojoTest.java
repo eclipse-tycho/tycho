@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2022, 2023 Christoph Läubrich and others.
+ * Copyright (c) 2022, 2026 Christoph Läubrich and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -79,7 +79,7 @@ public class BaselineMojoTest extends AbstractTychoIntegrationTest {
 	 */
 	@Test
 	public void testUnchangedApi() throws Throwable {
-		buildBaselineProject(false, r -> {
+		buildBaselineProject(false, _ -> {
 		});
 	}
 
@@ -293,7 +293,7 @@ public class BaselineMojoTest extends AbstractTychoIntegrationTest {
 	}
 
 	private void addNoArgsVoidMethod(AbstractTypeDeclaration type, String name) {
-		addMethod(type, name, m -> {
+		addMethod(type, name, _ -> {
 		});
 	}
 

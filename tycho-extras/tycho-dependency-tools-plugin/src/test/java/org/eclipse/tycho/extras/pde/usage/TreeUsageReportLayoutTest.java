@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2025 Christoph Läubrich and others.
+ * Copyright (c) 2025, 2026 Christoph Läubrich and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -60,13 +60,13 @@ public class TreeUsageReportLayoutTest {
         TargetDefinitionResolver resolver = createMockResolver(targetDef, content);
 
         // Analyze the target using the proper API
-        report.analyzeLocations(targetDef, resolver, (l, e) -> {
+        report.analyzeLocations(targetDef, resolver, (_, _) -> {
         });
 
         // Mark A as used
         MavenProject project = createMockProject("project1");
         report.usedUnits.add(unitA);
-        report.projectUsage.computeIfAbsent(project, k -> new HashSet<>()).add(unitA);
+        report.projectUsage.computeIfAbsent(project, _ -> new HashSet<>()).add(unitA);
 
         // Collect report output using TreeLayout
         List<String> reportLines = new ArrayList<>();
@@ -115,13 +115,13 @@ public class TreeUsageReportLayoutTest {
         TargetDefinitionResolver resolver = createMockResolver(targetDef, content);
 
         // Analyze the target using the proper API
-        report.analyzeLocations(targetDef, resolver, (l, e) -> {
+        report.analyzeLocations(targetDef, resolver, (_, _) -> {
         });
 
         // Mark only B as used
         report.usedUnits.add(unitB);
         MavenProject project = createMockProject("project1");
-        report.projectUsage.computeIfAbsent(project, k -> new HashSet<>()).add(unitB);
+        report.projectUsage.computeIfAbsent(project, _ -> new HashSet<>()).add(unitB);
 
         // Collect report output using TreeLayout
         List<String> reportLines = new ArrayList<>();
@@ -152,12 +152,12 @@ public class TreeUsageReportLayoutTest {
         TargetDefinitionResolver resolver = createMockResolver(targetDef, content);
 
         // Analyze the target using the proper API
-        report.analyzeLocations(targetDef, resolver, (l, e) -> {
+        report.analyzeLocations(targetDef, resolver, (_, _) -> {
         });
 
         report.usedUnits.add(unitA);
         MavenProject project = createMockProject("project1");
-        report.projectUsage.computeIfAbsent(project, k -> new HashSet<>()).add(unitA);
+        report.projectUsage.computeIfAbsent(project, _ -> new HashSet<>()).add(unitA);
 
         // Use a small line wrap limit to test wrapping
         TreeUsageReportLayout layout = new TreeUsageReportLayout(80);
@@ -195,17 +195,17 @@ public class TreeUsageReportLayoutTest {
         TargetDefinitionResolver resolver2 = createMockResolver(targetDef2, content2);
 
         // Analyze both targets using the proper API
-        report.analyzeLocations(targetDef1, resolver1, (l, e) -> {
+        report.analyzeLocations(targetDef1, resolver1, (_, _) -> {
         });
-        report.analyzeLocations(targetDef2, resolver2, (l, e) -> {
+        report.analyzeLocations(targetDef2, resolver2, (_, _) -> {
         });
 
         // Mark both as used
         MavenProject project = createMockProject("project1");
         report.usedUnits.add(unitA);
         report.usedUnits.add(unitB);
-        report.projectUsage.computeIfAbsent(project, k -> new HashSet<>()).add(unitA);
-        report.projectUsage.computeIfAbsent(project, k -> new HashSet<>()).add(unitB);
+        report.projectUsage.computeIfAbsent(project, _ -> new HashSet<>()).add(unitA);
+        report.projectUsage.computeIfAbsent(project, _ -> new HashSet<>()).add(unitB);
 
         // Collect report
         List<String> reportLines = new ArrayList<>();
@@ -237,14 +237,14 @@ public class TreeUsageReportLayoutTest {
         TargetDefinitionResolver resolver = createMockResolver(targetDef, content);
 
         // Analyze the target using the proper API
-        report.analyzeLocations(targetDef, resolver, (l, e) -> {
+        report.analyzeLocations(targetDef, resolver, (_, _) -> {
         });
 
         // Mark unit as used by 29 projects
         report.usedUnits.add(unit);
         for (int i = 1; i <= 29; i++) {
             MavenProject project = createMockProject("project" + i);
-            report.projectUsage.computeIfAbsent(project, k -> new HashSet<>()).add(unit);
+            report.projectUsage.computeIfAbsent(project, _ -> new HashSet<>()).add(unit);
         }
 
         List<String> reportLines = new ArrayList<>();
@@ -285,14 +285,14 @@ public class TreeUsageReportLayoutTest {
         TargetDefinitionResolver resolver = createMockResolver(targetDef, content);
 
         // Analyze the target using the proper API
-        report.analyzeLocations(targetDef, resolver, (l, e) -> {
+        report.analyzeLocations(targetDef, resolver, (_, _) -> {
         });
 
         // Mark unitC as used by 5 projects (makes A and B indirectly used)
         report.usedUnits.add(unitC);
         for (int i = 1; i <= 5; i++) {
             MavenProject project = createMockProject("project" + i);
-            report.projectUsage.computeIfAbsent(project, k -> new HashSet<>()).add(unitC);
+            report.projectUsage.computeIfAbsent(project, _ -> new HashSet<>()).add(unitC);
         }
 
         List<String> reportLines = new ArrayList<>();
@@ -346,13 +346,13 @@ public class TreeUsageReportLayoutTest {
         TargetDefinitionResolver resolver = createMockResolver(targetDef, content);
 
         // Analyze the target using the proper API
-        report.analyzeLocations(targetDef, resolver, (l, e) -> {
+        report.analyzeLocations(targetDef, resolver, (_, _) -> {
         });
 
         // Mark the shared unit as used
         report.usedUnits.add(sharedUnit);
         MavenProject project = createMockProject("project1");
-        report.projectUsage.computeIfAbsent(project, k -> new HashSet<>()).add(sharedUnit);
+        report.projectUsage.computeIfAbsent(project, _ -> new HashSet<>()).add(sharedUnit);
 
         List<String> reportLines = new ArrayList<>();
         new TreeUsageReportLayout().generateReport(report, false, reportLines::add);
@@ -393,15 +393,15 @@ public class TreeUsageReportLayoutTest {
         TargetDefinitionResolver resolver = createMockResolver(targetDef, content);
 
         // Analyze the target using the proper API
-        report.analyzeLocations(targetDef, resolver, (l, e) -> {
+        report.analyzeLocations(targetDef, resolver, (_, _) -> {
         });
 
         // Mark both as used
         report.usedUnits.add(jreUnit);
         report.usedUnits.add(realUnit);
         MavenProject project = createMockProject("project1");
-        report.projectUsage.computeIfAbsent(project, k -> new HashSet<>()).add(jreUnit);
-        report.projectUsage.computeIfAbsent(project, k -> new HashSet<>()).add(realUnit);
+        report.projectUsage.computeIfAbsent(project, _ -> new HashSet<>()).add(jreUnit);
+        report.projectUsage.computeIfAbsent(project, _ -> new HashSet<>()).add(realUnit);
 
         List<String> reportLines = new ArrayList<>();
         new TreeUsageReportLayout().generateReport(report, false, reportLines::add);
@@ -433,28 +433,28 @@ public class TreeUsageReportLayoutTest {
         TargetDefinitionResolver resolver = createMockResolver(targetDef, content);
 
         // Analyze the target using the proper API
-        report.analyzeLocations(targetDef, resolver, (l, e) -> {
+        report.analyzeLocations(targetDef, resolver, (_, _) -> {
         });
 
         // LocationA: 2 projects use unit1
         report.usedUnits.add(unit1);
         for (int i = 1; i <= 2; i++) {
             MavenProject project = createMockProject("projectA" + i);
-            report.projectUsage.computeIfAbsent(project, k -> new HashSet<>()).add(unit1);
+            report.projectUsage.computeIfAbsent(project, _ -> new HashSet<>()).add(unit1);
         }
 
         // LocationB: 5 projects use unit2
         report.usedUnits.add(unit2);
         for (int i = 1; i <= 5; i++) {
             MavenProject project = createMockProject("projectB" + i);
-            report.projectUsage.computeIfAbsent(project, k -> new HashSet<>()).add(unit2);
+            report.projectUsage.computeIfAbsent(project, _ -> new HashSet<>()).add(unit2);
         }
 
         // LocationC: 3 projects use unit3
         report.usedUnits.add(unit3);
         for (int i = 1; i <= 3; i++) {
             MavenProject project = createMockProject("projectC" + i);
-            report.projectUsage.computeIfAbsent(project, k -> new HashSet<>()).add(unit3);
+            report.projectUsage.computeIfAbsent(project, _ -> new HashSet<>()).add(unit3);
         }
 
         List<String> reportLines = new ArrayList<>();
@@ -500,27 +500,27 @@ public class TreeUsageReportLayoutTest {
         TargetDefinitionResolver resolver = createMockResolver(targetDef, content);
 
         // Analyze the target using the proper API
-        report.analyzeLocations(targetDef, resolver, (l, e) -> {
+        report.analyzeLocations(targetDef, resolver, (_, _) -> {
         });
 
         // unitAlpha: used by 3 projects
         report.usedUnits.add(unit1);
         for (int i = 1; i <= 3; i++) {
             MavenProject project = createMockProject("projectAlpha" + i);
-            report.projectUsage.computeIfAbsent(project, k -> new HashSet<>()).add(unit1);
+            report.projectUsage.computeIfAbsent(project, _ -> new HashSet<>()).add(unit1);
         }
 
         // unitBeta: used by 7 projects
         report.usedUnits.add(unit2);
         for (int i = 1; i <= 7; i++) {
             MavenProject project = createMockProject("projectBeta" + i);
-            report.projectUsage.computeIfAbsent(project, k -> new HashSet<>()).add(unit2);
+            report.projectUsage.computeIfAbsent(project, _ -> new HashSet<>()).add(unit2);
         }
 
         // unitGamma: used by 1 project
         report.usedUnits.add(unit3);
         MavenProject project = createMockProject("projectGamma1");
-        report.projectUsage.computeIfAbsent(project, k -> new HashSet<>()).add(unit3);
+        report.projectUsage.computeIfAbsent(project, _ -> new HashSet<>()).add(unit3);
 
         List<String> reportLines = new ArrayList<>();
         new TreeUsageReportLayout().generateReport(report, false, reportLines::add);
@@ -561,7 +561,7 @@ public class TreeUsageReportLayoutTest {
         TargetDefinitionResolver resolver = createMockResolver(targetDef, content);
 
         // Analyze the target using the proper API
-        report.analyzeLocations(targetDef, resolver, (l, e) -> {
+        report.analyzeLocations(targetDef, resolver, (_, _) -> {
         });
 
         report.usedUnits.add(unit);
@@ -569,7 +569,7 @@ public class TreeUsageReportLayoutTest {
         // Add 3 projects using this unit
         for (int i = 1; i <= 3; i++) {
             MavenProject project = createMockProject("project" + i);
-            report.projectUsage.computeIfAbsent(project, k -> new HashSet<>()).add(unit);
+            report.projectUsage.computeIfAbsent(project, _ -> new HashSet<>()).add(unit);
         }
 
         List<String> reportLines = new ArrayList<>();
@@ -598,12 +598,12 @@ public class TreeUsageReportLayoutTest {
         TargetDefinitionResolver resolver = createMockResolver(targetDef, content);
 
         // Analyze the target using the proper API
-        report.analyzeLocations(targetDef, resolver, (l, e) -> {
+        report.analyzeLocations(targetDef, resolver, (_, _) -> {
         });
 
         report.usedUnits.add(featureUnit);
         MavenProject project = createMockProject("project1");
-        report.projectUsage.computeIfAbsent(project, k -> new HashSet<>()).add(featureUnit);
+        report.projectUsage.computeIfAbsent(project, _ -> new HashSet<>()).add(featureUnit);
 
         List<String> reportLines = new ArrayList<>();
         new TreeUsageReportLayout().generateReport(report, false, reportLines::add);
@@ -639,13 +639,13 @@ public class TreeUsageReportLayoutTest {
         TargetDefinitionResolver resolver = createMockResolver(targetDef, content);
 
         // Analyze the target using the proper API
-        report.analyzeLocations(targetDef, resolver, (l, e) -> {
+        report.analyzeLocations(targetDef, resolver, (_, _) -> {
         });
 
         // Mark only bundle as used
         report.usedUnits.add(bundleUnit);
         MavenProject project = createMockProject("project1");
-        report.projectUsage.computeIfAbsent(project, k -> new HashSet<>()).add(bundleUnit);
+        report.projectUsage.computeIfAbsent(project, _ -> new HashSet<>()).add(bundleUnit);
 
         List<String> reportLines = new ArrayList<>();
         new TreeUsageReportLayout().generateReport(report, false, reportLines::add);
@@ -685,13 +685,13 @@ public class TreeUsageReportLayoutTest {
         TargetDefinitionResolver resolver = createMockResolver(targetDef, content);
 
         // Analyze the target using the proper API
-        report.analyzeLocations(targetDef, resolver, (l, e) -> {
+        report.analyzeLocations(targetDef, resolver, (_, _) -> {
         });
 
         // Mark only bundle as used
         report.usedUnits.add(bundleUnit);
         MavenProject project = createMockProject("project1");
-        report.projectUsage.computeIfAbsent(project, k -> new HashSet<>()).add(bundleUnit);
+        report.projectUsage.computeIfAbsent(project, _ -> new HashSet<>()).add(bundleUnit);
 
         List<String> reportLines = new ArrayList<>();
         new TreeUsageReportLayout().generateReport(report, false, reportLines::add);
@@ -719,7 +719,7 @@ public class TreeUsageReportLayoutTest {
         TargetDefinitionResolver resolver = createMockResolver(targetDef, content);
 
         // Analyze the target using the proper API
-        report.analyzeLocations(targetDef, resolver, (l, e) -> {
+        report.analyzeLocations(targetDef, resolver, (_, _) -> {
         });
 
         report.usedUnits.add(unit);
@@ -727,7 +727,7 @@ public class TreeUsageReportLayoutTest {
         // Add 3 projects
         for (int i = 1; i <= 3; i++) {
             MavenProject project = createMockProject("project" + i);
-            report.projectUsage.computeIfAbsent(project, k -> new HashSet<>()).add(unit);
+            report.projectUsage.computeIfAbsent(project, _ -> new HashSet<>()).add(unit);
         }
 
         List<String> reportLines = new ArrayList<>();
@@ -757,7 +757,7 @@ public class TreeUsageReportLayoutTest {
         TargetDefinitionResolver resolver = createMockResolver(targetDef, content);
 
         // Analyze the target using the proper API
-        report.analyzeLocations(targetDef, resolver, (l, e) -> {
+        report.analyzeLocations(targetDef, resolver, (_, _) -> {
         });
 
         report.usedUnits.add(unit);
@@ -765,7 +765,7 @@ public class TreeUsageReportLayoutTest {
         // Add 28 projects
         for (int i = 1; i <= 28; i++) {
             MavenProject project = createMockProject("project" + i);
-            report.projectUsage.computeIfAbsent(project, k -> new HashSet<>()).add(unit);
+            report.projectUsage.computeIfAbsent(project, _ -> new HashSet<>()).add(unit);
         }
 
         List<String> reportLines = new ArrayList<>();
@@ -805,13 +805,13 @@ public class TreeUsageReportLayoutTest {
         TargetDefinitionResolver resolver = createMockResolver(targetDef, content);
 
         // Analyze the target using the proper API
-        report.analyzeLocations(targetDef, resolver, (l, e) -> {
+        report.analyzeLocations(targetDef, resolver, (_, _) -> {
         });
 
         // Mark JRE unit as used (but it will be filtered)
         report.usedUnits.add(jreUnit);
         MavenProject project = createMockProject("project1");
-        report.projectUsage.computeIfAbsent(project, k -> new HashSet<>()).add(jreUnit);
+        report.projectUsage.computeIfAbsent(project, _ -> new HashSet<>()).add(jreUnit);
 
         List<String> reportLines = new ArrayList<>();
         new TreeUsageReportLayout().generateReport(report, false, reportLines::add);
