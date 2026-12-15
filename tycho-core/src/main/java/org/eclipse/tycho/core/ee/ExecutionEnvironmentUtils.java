@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2008, 2024 Sonatype Inc. and others.
+ * Copyright (c) 2008, 2026 Sonatype Inc. and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -102,7 +102,7 @@ public class ExecutionEnvironmentUtils {
     private static StandardExecutionEnvironment getSurrogate(String profileName,
             StandardExecutionEnvironment surrogateEE) {
         return surrogateExecutionEnvironmentsMap.computeIfAbsent(surrogateEE.getProfileName() + " as " + profileName,
-                nil -> {
+                _ -> {
                     List<String> packages = Arrays
                             .stream(surrogateEE.getProfileProperties()
                                     .getProperty("org.osgi.framework.system.packages", "").split(","))

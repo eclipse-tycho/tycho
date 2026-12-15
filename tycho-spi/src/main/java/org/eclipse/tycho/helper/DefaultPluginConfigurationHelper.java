@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2023 Christoph Läubrich and others.
+ * Copyright (c) 2023, 2026 Christoph Läubrich and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -99,7 +99,7 @@ public class DefaultPluginConfigurationHelper implements PluginConfigurationHelp
         if (resource == null) {
             throw new IllegalStateException("can't find plugin descriptor of mojo " + mojo.getName());
         }
-        PluginDescriptor pluginDescriptor = descriptorCache.computeIfAbsent(resource, url -> {
+        PluginDescriptor pluginDescriptor = descriptorCache.computeIfAbsent(resource, _ -> {
             try (BufferedReader reader = new BufferedReader(new InputStreamReader(resource.openStream()))) {
                 InterpolationFilterReader interpolationFilterReader = new InterpolationFilterReader(reader, Map.of());
                 return new PluginDescriptorBuilder().build(interpolationFilterReader);

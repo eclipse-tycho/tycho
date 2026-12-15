@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2025 Christoph Läubrich and others.
+ * Copyright (c) 2025, 2026 Christoph Läubrich and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -96,7 +96,7 @@ public class RequireBundleChecker extends DependencyChecker {
 		Version current = null;
 		if (matchedBundleVersion.isOSGiCompatible()) {
 			current = new Version(matchedBundleVersion.toString());
-			allVersions.computeIfAbsent(bundleName, nil -> new TreeSet<>()).add(current);
+			allVersions.computeIfAbsent(bundleName, _ -> new TreeSet<>()).add(current);
 			lowestVersion.put(bundleName, current);
 		}
 		VersionRange versionRange = VersionRange.valueOf(bundleVersionStr);
@@ -158,7 +158,7 @@ public class RequireBundleChecker extends DependencyChecker {
 		Map<String, Set<String>> packageToBundles = new HashMap<>();
 		for (var entry : bundleExportedPackages.entrySet()) {
 			for (String pkg : entry.getValue()) {
-				packageToBundles.computeIfAbsent(pkg, k -> new HashSet<>()).add(entry.getKey());
+				packageToBundles.computeIfAbsent(pkg, _ -> new HashSet<>()).add(entry.getKey());
 			}
 		}
 		Set<String> splitPackages = packageToBundles.entrySet().stream().filter(e -> e.getValue().size() > 1)
@@ -191,7 +191,7 @@ public class RequireBundleChecker extends DependencyChecker {
 			if (version == null) {
 				continue;
 			}
-			if (!allVersions.computeIfAbsent(bundleName, nil -> new TreeSet<>()).add(version)) {
+			if (!allVersions.computeIfAbsent(bundleName, _ -> new TreeSet<>()).add(version)) {
 				continue;
 			}
 			Path artifact = v.getArtifact();
@@ -306,7 +306,7 @@ public class RequireBundleChecker extends DependencyChecker {
 	 */
 	private ArtifactVersion findLowestMatchingBundleArtifactVersion(String bundleName, VersionRange range) {
 		String cacheKey = bundleName + ":" + range;
-		return lowestArtifactCache.computeIfAbsent(cacheKey, k -> {
+		return lowestArtifactCache.computeIfAbsent(cacheKey, _ -> {
 			Optional<IInstallableUnit> bundleUnit = ArtifactMatcher.findBundle(bundleName, units);
 			if (bundleUnit.isEmpty()) {
 				return null;

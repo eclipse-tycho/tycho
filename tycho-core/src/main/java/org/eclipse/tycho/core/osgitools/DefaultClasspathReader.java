@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2021, 2023 Christoph Läubrich and others.
+ * Copyright (c) 2021, 2026 Christoph Läubrich and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -55,7 +55,7 @@ public class DefaultClasspathReader implements ClasspathReader {
         Path resolvedClasspath = eclipseProject.map(project -> project.getFile(ClasspathParser.CLASSPATH_FILENAME))
                 .orElse(basedir.toPath().resolve(ClasspathParser.CLASSPATH_FILENAME));
 
-        return cache.computeIfAbsent(resolvedClasspath.normalize().toString(), f -> {
+        return cache.computeIfAbsent(resolvedClasspath.normalize().toString(), _ -> {
             File resolvedClasspathFile = resolvedClasspath.toFile();
             try {
                 if (eclipseProject.isPresent()) {

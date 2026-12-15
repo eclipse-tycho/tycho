@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2008, 2025 Code 9 and others.
+ * Copyright (c) 2008, 2026 Code 9 and others.
  *
  * This
  * program and the accompanying materials are made available under the terms of
@@ -541,7 +541,7 @@ public class BundlesAction extends AbstractPublisherAction {
 		// TODO If present but not a String log a warning somehow that it is ignored? Or
 		// fail the publication?
 		capAttrs.compute(capNs,
-				(k, v) -> (v instanceof String) ? v : String.format("%s_%s-%s", iu.getId(), iu.getVersion(), capNo)); //$NON-NLS-1$
+				(_, v) -> (v instanceof String) ? v : String.format("%s_%s-%s", iu.getId(), iu.getVersion(), capNo)); //$NON-NLS-1$
 
 		for (Version version : getVersions(capAttrs)) {
 			capAttrs.put(IProvidedCapability.PROPERTY_VERSION, version); // created capability contains a copy

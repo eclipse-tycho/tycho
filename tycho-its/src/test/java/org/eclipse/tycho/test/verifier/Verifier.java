@@ -663,7 +663,7 @@ public class Verifier {
 
 	private static void addMetadataFiles(File dir, List<String> files) {
 		if (dir != null && dir.isDirectory()) {
-			String[] names = dir.list((d, name) -> name.startsWith("maven-metadata") && name.endsWith(".xml"));
+			String[] names = dir.list((_, name) -> name.startsWith("maven-metadata") && name.endsWith(".xml"));
 			if (names != null) {
 				for (String name : names) {
 					files.add(new File(dir, name).getPath());

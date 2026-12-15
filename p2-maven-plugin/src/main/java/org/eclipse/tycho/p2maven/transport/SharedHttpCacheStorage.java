@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2022 Christoph Läubrich and others.
+ * Copyright (c) 2022, 2026 Christoph Läubrich and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -115,7 +115,7 @@ public class SharedHttpCacheStorage implements HttpCache {
 					if (!cacheConfig.isUpdate() && cacheLine.getResponseCode() > 0) {
 						// if we have something cached, use that ...
 						logger.warn("Request to " + normalized + " failed, trying cache instead");
-						return cacheLine.getLastModified(normalized, transportFactory, nil -> e, logger);
+						return cacheLine.getLastModified(normalized, transportFactory, _ -> e, logger);
 					}
 					throw e;
 				}
@@ -137,7 +137,7 @@ public class SharedHttpCacheStorage implements HttpCache {
 					if (!cacheConfig.isUpdate() && cacheLine.getResponseCode() > 0) {
 						// if we have something cached, use that ...
 						logger.warn("Request to " + normalized + " failed, trying cache instead");
-						File fallback = cacheLine.getFile(normalized, transportFactory, nil -> e, logger);
+						File fallback = cacheLine.getFile(normalized, transportFactory, _ -> e, logger);
 						return new FileState(fallback.toPath(), DownloadState.FROM_CACHE);
 					}
 					throw e;

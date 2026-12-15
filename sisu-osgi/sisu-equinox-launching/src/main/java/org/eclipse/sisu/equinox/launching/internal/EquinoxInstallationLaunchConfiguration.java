@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2012, 2015 SAP SE and others.
+ * Copyright (c) 2012, 2026 SAP SE and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -46,7 +46,7 @@ public class EquinoxInstallationLaunchConfiguration implements LaunchConfigurati
 
     public static File findLauncherJar(File equinoxDirectory) {
         File pluginsDir = new File(equinoxDirectory, "plugins");
-        File[] launchers = pluginsDir.listFiles((FilenameFilter) (dir, name) -> name.startsWith(EQUINOX_LAUNCHER));
+        File[] launchers = pluginsDir.listFiles((FilenameFilter) (_, name) -> name.startsWith(EQUINOX_LAUNCHER));
 
         if (launchers == null || launchers.length == 0) {
 

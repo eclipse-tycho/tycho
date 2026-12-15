@@ -67,10 +67,10 @@ final class UsageReport {
 
     private void reportProvided(IInstallableUnit iu, TargetDefinition file, String location, IInstallableUnit parent) {
         if (parent != null) {
-            parentMap.computeIfAbsent(iu, nil -> new HashSet<>()).add(parent);
-            childMap.computeIfAbsent(parent, nil -> new HashSet<>()).add(iu);
+            parentMap.computeIfAbsent(iu, _ -> new HashSet<>()).add(parent);
+            childMap.computeIfAbsent(parent, _ -> new HashSet<>()).add(iu);
         }
-        providedBy.computeIfAbsent(iu, nil -> new HashSet<>())
+        providedBy.computeIfAbsent(iu, _ -> new HashSet<>())
                 .add(new TargetDefinitionLocationReference(parent, file, location));
     }
 
@@ -274,7 +274,7 @@ final class UsageReport {
                     } else if (location instanceof TargetReferenceLocation ref) {
                         TargetDefinition referenceTargetDefinition = targetResolver
                                 .getTargetDefinition(URI.create(ref.getUri()));
-                        targetReferences.computeIfAbsent(referenceTargetDefinition, nil -> new ArrayList<>())
+                        targetReferences.computeIfAbsent(referenceTargetDefinition, _ -> new ArrayList<>())
                                 .add(definitionFile);
                         analyzeLocations(referenceTargetDefinition, targetResolver, exceptionConsumer);
                     }

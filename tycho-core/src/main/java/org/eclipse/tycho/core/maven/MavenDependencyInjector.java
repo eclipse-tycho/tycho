@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2008, 2022 Sonatype Inc. and others.
+ * Copyright (c) 2008, 2026 Sonatype Inc. and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -163,7 +163,7 @@ public final class MavenDependencyInjector {
         if (repositoryReferences != null && !repositoryReferences.isEmpty()) {
             // Update legacy ArtifactRepository list
             Map<String, ArtifactRepository> repositoryMap = project.getRemoteArtifactRepositories().stream()
-                    .collect(Collectors.toMap(MavenDependencyInjector::getId, Function.identity(), (a, b) -> a,
+                    .collect(Collectors.toMap(MavenDependencyInjector::getId, Function.identity(), (a, _) -> a,
                             LinkedHashMap::new));
             for (MavenArtifactRepositoryReference reference : repositoryReferences) {
                 String id = getId(reference);

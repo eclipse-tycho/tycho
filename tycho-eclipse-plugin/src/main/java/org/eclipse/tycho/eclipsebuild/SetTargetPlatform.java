@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2023 Christoph Läubrich and others.
+ * Copyright (c) 2023, 2026 Christoph Läubrich and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -48,7 +48,7 @@ public class SetTargetPlatform implements Callable<Serializable>, Serializable {
 
 	@Override
 	public Serializable call() throws Exception {
-		ILogListener listener = (status, plugin) -> debug(status.toString());
+		ILogListener listener = (status, _) -> debug(status.toString());
 		Platform.addLogListener(listener);
 		EclipseProjectBuild.disableAutoBuild();
 		ITargetPlatformService service = TargetPlatformService.getDefault();
@@ -76,7 +76,7 @@ public class SetTargetPlatform implements Callable<Serializable>, Serializable {
 			public void subTask(String name) {
 				debug(name);
 			};
-		}, m -> {
+		}, _ -> {
 			Job job = new LoadTargetDefinitionJob(target);
 			job.schedule();
 			try {

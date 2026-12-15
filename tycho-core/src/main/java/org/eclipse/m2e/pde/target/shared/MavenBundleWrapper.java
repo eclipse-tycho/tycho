@@ -120,7 +120,7 @@ public class MavenBundleWrapper {
 
         DependencyRequest dependencyRequest = new DependencyRequest();
         dependencyRequest.setRoot(node);
-        dependencyRequest.setFilter((node1, parents) -> {
+        dependencyRequest.setFilter((node1, _) -> {
             ArtifactRequest request = new ArtifactRequest();
             request.setRepositories(repositories);
             Artifact nodeArtifact = node1.getArtifact();

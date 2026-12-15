@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2008, 2020 Sonatype Inc. and others.
+ * Copyright (c) 2008, 2026 Sonatype Inc. and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -195,7 +195,7 @@ public class DefaultReactorProject implements ReactorProject {
     @SuppressWarnings("unchecked")
     @Override
     public <T> T computeContextValue(String key, Supplier<T> initalValueSupplier) {
-        Object value = context.computeIfAbsent(key, nil -> new LazyValue<>(initalValueSupplier));
+        Object value = context.computeIfAbsent(key, _ -> new LazyValue<>(initalValueSupplier));
         if (value instanceof LazyValue<?> lazy) {
             return (T) lazy.get();
         }

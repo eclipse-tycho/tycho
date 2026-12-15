@@ -1772,7 +1772,7 @@ public class DirectorApplication implements IApplication, ProvisioningListener {
     }
 
     private static String emptyString(int size) {
-        return IntStream.range(0, size).mapToObj(i -> "\t").collect(Collectors.joining()); //$NON-NLS-1$
+        return IntStream.range(0, size).mapToObj(_ -> "\t").collect(Collectors.joining()); //$NON-NLS-1$
     }
 
     private boolean canInstallInDestination() throws CoreException {

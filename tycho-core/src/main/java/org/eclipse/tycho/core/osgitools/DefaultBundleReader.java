@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2008, 2022 Sonatype Inc. and others.
+ * Copyright (c) 2008, 2026 Sonatype Inc. and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -189,7 +189,7 @@ public class DefaultBundleReader extends AbstractLogEnabled implements BundleRea
             } catch (IOException e) {
                 throw new RuntimeException("can't get canonical path for " + cacheFile, e);
             }
-            result = extractedFiles.computeIfAbsent(cacheKey, nil -> {
+            result = extractedFiles.computeIfAbsent(cacheKey, _ -> {
                 try (var locked = fileLockService.lock(outputDirectory, LOCK_TIMEOUT)) {
                     extractZipEntries(bundleLocation, path, outputDirectory);
                     if (cacheFile.exists()) {

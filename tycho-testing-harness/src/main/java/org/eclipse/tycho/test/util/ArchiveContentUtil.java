@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2014, 2019 SAP SE and others.
+ * Copyright (c) 2014, 2026 SAP SE and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -29,7 +29,7 @@ public class ArchiveContentUtil {
     public static Set<String> getFilesInZip(File archive) throws Exception {
         final HashSet<String> result = new HashSet<>();
 
-        visitEntries(archive, (ZipEntryVisitor) (entry, stream) -> {
+        visitEntries(archive, (ZipEntryVisitor) (entry, _) -> {
             result.add(entry.getName());
             return true;
         });

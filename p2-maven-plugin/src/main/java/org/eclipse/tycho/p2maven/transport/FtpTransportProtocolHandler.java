@@ -163,7 +163,7 @@ public class FtpTransportProtocolHandler implements TransportProtocolHandler {
         final String host = uri.getHost();
         final int port = uri.getPort() < 0 ? FTP_DEFAULT_PORT : uri.getPort();
         final String key = host + ":" + port;
-        final FTPClient client = CLIENTS.computeIfAbsent(key, k -> createFtpClient());
+        final FTPClient client = CLIENTS.computeIfAbsent(key, _ -> createFtpClient());
 
         synchronized (client) {
             try {

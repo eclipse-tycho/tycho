@@ -1,5 +1,5 @@
 /*******************************************************************************
- *  Copyright (c) 2007, 2022 IBM Corporation and others.
+ *  Copyright (c) 2007, 2026 IBM Corporation and others.
  *
  *  This program and the accompanying materials
  *  are made available under the terms of the Eclipse Public License 2.0
@@ -156,7 +156,7 @@ public class Slicer {
 
     protected void processIU(IInstallableUnit iu) {
         iu = iu.unresolved();
-        Map<Version, IInstallableUnit> iuSlice = slice.computeIfAbsent(iu.getId(), i -> new HashMap<>());
+        Map<Version, IInstallableUnit> iuSlice = slice.computeIfAbsent(iu.getId(), _ -> new HashMap<>());
         iuSlice.put(iu.getVersion(), iu);
         if (!isApplicable(iu)) {
             return;

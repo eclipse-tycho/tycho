@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2023, 2025 Christoph Läubrich and others.
+ * Copyright (c) 2023, 2026 Christoph Läubrich and others.
  * All rights reserved. This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License v1.0
  * which accompanies this distribution, and is available at
@@ -96,7 +96,7 @@ public class TychoReactorReader implements MavenWorkspaceReader {
 
     @Override
     public List<String> findVersions(Artifact artifact) {
-        return getTychoReactorProject(artifact).map(project -> List.of(artifact.getVersion())).orElse(List.of());
+        return getTychoReactorProject(artifact).map(_ -> List.of(artifact.getVersion())).orElse(List.of());
     }
 
     @Override

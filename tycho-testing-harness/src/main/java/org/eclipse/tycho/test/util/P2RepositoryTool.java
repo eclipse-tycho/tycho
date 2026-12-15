@@ -65,7 +65,7 @@ public class P2RepositoryTool {
 
     public File findBinaryArtifact(final String artifactId) {
         File[] matchingFeatures = new File(repoLocation, "binary")
-                .listFiles((FilenameFilter) (dir, name) -> name.startsWith(artifactId + "_"));
+                .listFiles((FilenameFilter) (_, name) -> name.startsWith(artifactId + "_"));
         return matchingFeatures[0];
     }
 
@@ -96,7 +96,7 @@ public class P2RepositoryTool {
     }
 
     public void assertNumberOfUnits(int expected) throws Exception {
-        assertNumberOfUnits(expected, always -> false);
+        assertNumberOfUnits(expected, _ -> false);
     }
 
     public void assertNumberOfUnits(int expected, Predicate<IdAndVersion> except) throws Exception {

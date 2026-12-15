@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2025 Christoph Läubrich and others.
+ * Copyright (c) 2025, 2026 Christoph Läubrich and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -48,7 +48,7 @@ public class QuickFix extends AbstractEclipseBuild<QuickFixResult> {
 	protected QuickFixResult createResult(IProject project) throws Exception {
 		QuickFixResult result = new QuickFixResult();
 		while (fixOneMarker(project, result)) {
-			runInUI("Save Editors", m -> {
+			runInUI("Save Editors", _ -> {
 				if (PlatformUI.isWorkbenchRunning()) {
 					PlatformUI.getWorkbench().saveAllEditors(false);
 				}
@@ -77,7 +77,7 @@ public class QuickFix extends AbstractEclipseBuild<QuickFixResult> {
 						}
 						LinkedHashSet<Job> jobs = new LinkedHashSet<>();
 						IStatus status = runInUI("fix marker " + getInfo(marker), m -> {
-							AbstractEclipseBuild.recordJobs(jobs, m, nil -> {
+							AbstractEclipseBuild.recordJobs(jobs, m, _ -> {
 								debug("\tApply best resolution to marker: " + getInfo(resolution, true));
 								resolution.run(marker);
 							});

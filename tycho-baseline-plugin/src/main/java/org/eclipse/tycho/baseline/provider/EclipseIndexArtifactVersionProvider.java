@@ -65,7 +65,7 @@ public class EclipseIndexArtifactVersionProvider implements ArtifactVersionProvi
 		Map<Version, List<Repository>> found = new HashMap<>();
 		map.entrySet().forEach(entry -> 
 			entry.getValue().stream().filter(v -> v.isOSGiCompatible()).forEach(v -> 
-				found.computeIfAbsent(v, x -> new ArrayList<>()).add(entry.getKey())));
+				found.computeIfAbsent(v, _ -> new ArrayList<>()).add(entry.getKey())));
 		keepHighestQualifierPerVersion(found);
 		String id = unit.getId();
 		return found.entrySet().stream().map(entry -> 
@@ -83,7 +83,7 @@ public class EclipseIndexArtifactVersionProvider implements ArtifactVersionProvi
 		Map<Version, List<Repository>> found = new HashMap<>();
 		map.entrySet().forEach(entry -> 
 			entry.getValue().stream().filter(v -> v.isOSGiCompatible()).forEach(v -> 
-				found.computeIfAbsent(v, x -> new ArrayList<>()).add(entry.getKey())));
+				found.computeIfAbsent(v, _ -> new ArrayList<>()).add(entry.getKey())));
 		keepHighestQualifierPerVersion(found);
 		return found.entrySet().stream().map(entry -> 
 			new EclipseIndexBundleArtifactVersion(this, entry.getValue(), bundleName, entry.getKey(), logger)

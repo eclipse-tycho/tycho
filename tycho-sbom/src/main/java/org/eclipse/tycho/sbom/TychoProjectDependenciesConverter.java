@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2024 Patrick Ziegler and others.
+ * Copyright (c) 2024, 2026 Patrick Ziegler and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -120,7 +120,7 @@ public class TychoProjectDependenciesConverter extends DefaultProjectDependencie
 	 *         given IU.
 	 */
 	private List<String> getBomRepresentation(IInstallableUnit iu) {
-		return bomRepresentations.computeIfAbsent(iu, ignore -> {
+		return bomRepresentations.computeIfAbsent(iu, _ -> {
 			final MavenSession mavenSession = legacySupport.getSession();
 			final List<MavenProject> reactorProjects = mavenSession.getAllProjects();
 			// (I) IU describes local reactor project

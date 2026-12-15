@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2023 Christoph Läubrich and others.
+ * Copyright (c) 2023, 2026 Christoph Läubrich and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -80,7 +80,7 @@ public class DefaultEclipseApplicationManager implements EclipseApplicationManag
     public EclipseApplication getApplication(MavenRepositoryLocation repository, Bundles bundles, Features features,
             String name) {
         TargetPlatform targetPlatform = targetPlatformCache.computeIfAbsent(repository.getURL().normalize(),
-                x -> applicationFactory.createTargetPlatform(List.of(repository)));
+                _ -> applicationFactory.createTargetPlatform(List.of(repository)));
         return getApplication(targetPlatform, bundles, features, name);
     }
 

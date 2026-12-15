@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2023 Christoph Läubrich and others.
+ * Copyright (c) 2023, 2026 Christoph Läubrich and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -68,7 +68,7 @@ public class FilteringMavenLogger implements MavenLogger {
         } else {
             logKey = new LogKey(message, cause.toString(), type);
         }
-        return messageLogMap.computeIfAbsent(project, p -> ConcurrentHashMap.newKeySet()).add(logKey);
+        return messageLogMap.computeIfAbsent(project, _ -> ConcurrentHashMap.newKeySet()).add(logKey);
     }
 
     @Override

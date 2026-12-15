@@ -413,8 +413,8 @@ final class TreeUsageReportLayout implements ReportLayout {
                 String location = ref.location();
 
                 Map<String, List<UnitInfo>> locations = structure.computeIfAbsent(targetFile,
-                        k -> new LinkedHashMap<>());
-                List<UnitInfo> units = locations.computeIfAbsent(location, k -> new ArrayList<>());
+                        _ -> new LinkedHashMap<>());
+                List<UnitInfo> units = locations.computeIfAbsent(location, _ -> new ArrayList<>());
 
                 // Only add root units (those with no parent in the dependency tree)
                 if (ref.parent() == null) {

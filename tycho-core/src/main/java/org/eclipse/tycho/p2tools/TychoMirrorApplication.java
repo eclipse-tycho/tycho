@@ -96,7 +96,7 @@ public class TychoMirrorApplication extends org.eclipse.tycho.p2tools.copiedfrom
         IArtifactRepository result = super.initializeDestination(toInit, mgr);
         Map<String, String> extraArtifactRepositoryProperties = destination.getExtraArtifactRepositoryProperties();
         if (!extraArtifactRepositoryProperties.isEmpty()) {
-            result.executeBatch(nil -> {
+            result.executeBatch(_ -> {
                 extraArtifactRepositoryProperties.forEach(result::setProperty);
             }, null);
         }
