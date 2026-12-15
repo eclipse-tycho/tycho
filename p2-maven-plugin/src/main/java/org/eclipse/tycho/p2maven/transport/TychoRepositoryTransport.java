@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2022 Christoph Läubrich and others.
+ * Copyright (c) 2022, 2026 Christoph Läubrich and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -88,7 +88,7 @@ public class TychoRepositoryTransport extends org.eclipse.equinox.internal.p2.re
 	@Inject
 	Map<String, TransportProtocolHandler> transportProtocolHandlers;
 
-	@Inject // @Inject results in a list with multiple items of the same provider!
+	@Inject
 	List<ArtifactDownloadProvider> artifactDownloadProvider;
 
 	private LongAdder requests = new LongAdder();
