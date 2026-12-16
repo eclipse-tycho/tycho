@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2012, 2016 SAP SE and others.
+ * Copyright (c) 2012, 2026 SAP SE and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -18,15 +18,14 @@ import java.util.Properties;
 
 import org.apache.maven.model.Dependency;
 import org.apache.maven.project.MavenProject;
-import org.codehaus.plexus.component.annotations.Component;
 import org.eclipse.tycho.ClasspathEntry;
 import org.osgi.framework.Version;
 import org.osgi.framework.VersionRange;
 
 /**
- * Surefire provider adapter for tycho. Any plexus {@link Component} in the classpath of
- * tycho-surefire-plugin implementing this interface is registered as a tycho test framework
- * provider.
+ * Surefire provider adapter for tycho. Any component (annotated with {@code @Named}) in the
+ * classpath of tycho-surefire-plugin implementing this interface is registered as a tycho test
+ * framework provider.
  */
 public interface TestFrameworkProvider {
 
