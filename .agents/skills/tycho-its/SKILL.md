@@ -10,7 +10,7 @@ allowed-tools: shell
 # Tycho Integration Test Skill
 
 Tycho integration tests live in the `tycho-its` module.
-Each test forks a real Maven build on a sample project stored under `tycho-its/projects/` and then asserts on the build result using the [maven-verifier](https://maven.apache.org/shared/maven-verifier/apidocs/index.html) API.
+Each test forks a real Maven build on a sample project stored under `tycho-its/projects/` and then asserts on the build result using the `Verifier` in `org.eclipse.tycho.test.verifier`, Tycho's own replacement for maven-verifier, built on maven-executor.
 
 ## Key locations
 
@@ -42,10 +42,12 @@ This is much faster than triggering the JUnit harness because you get the full M
 
 ```bash
 cd tycho-its/projects/<your-project-folder>
-mvn clean verify -Dtycho-version=5.0.0-SNAPSHOT
+mvn clean verify -Dtycho-version=<version> -Dtarget-platform=<release-train-url>
 ```
 
-Replace `5.0.0-SNAPSHOT` with the actual snapshot version output by step 1 (check the root `pom.xml` `<version>` tag).
+Replace `<version>` with the snapshot version built in step 1 (the `<version>` in the root `pom.xml`), and
+`<release-train-url>` with the target platform the harness would pass (`TychoConstants.ECLIPSE_LATEST`) if the project
+uses `${target-platform}`. Also pass any other `-D` options the test class adds with `addCliOption`.
 
 Additional useful flags for this step:
 - `-X` – enable Maven debug output
@@ -53,7 +55,7 @@ Additional useful flags for this step:
 You can even attach a remote debugger to the forked Maven build:
 
 ```bash
-mvnDebug clean verify -Dtycho-version=5.0.0-SNAPSHOT
+mvnDebug clean verify -Dtycho-version=<version>
 # then attach Eclipse / IntelliJ remote debug on port 8000
 ```
 
@@ -113,7 +115,7 @@ Minimal bundle `pom.xml` pattern:
   <version>1.0.0-SNAPSHOT</version>
   <packaging>eclipse-plugin</packaging>
 
-  <!-- Use ${tycho-version} so the harness injects the correct snapshot version -->
+  <!-- the harness passes target-platform when the test calls getVerifier(..., true) -->
   <repositories>
     <repository>
       <id>platform</id>
@@ -127,6 +129,7 @@ Minimal bundle `pom.xml` pattern:
       <plugin>
         <groupId>org.eclipse.tycho</groupId>
         <artifactId>tycho-maven-plugin</artifactId>
+        <!-- the harness passes the Tycho version under test -->
         <version>${tycho-version}</version>
         <extensions>true</extensions>
       </plugin>
@@ -137,14 +140,14 @@ Minimal bundle `pom.xml` pattern:
 
 Rules for IDs:
 - **groupId**: `tycho-its-project.<component>.<aspect>` (unique across the whole `projects/` directory)
-- **artifactId**: must equal the OSGi bundle symbolic name; use a unique short prefix to avoid collisions
+- **artifactId**: must equal the `Bundle-SymbolicName` in the project's `META-INF/MANIFEST.MF`; use a unique short prefix to avoid collisions
 - Never use `install` as the goal in test projects; prefer `verify`
 
 ### 2. Create the test class
 
 Place the test in `tycho-its/src/test/java/org/eclipse/tycho/test/<component>/`.
 The class must extend `AbstractTychoIntegrationTest`.
-Use JUnit 4 (`@Test`, `@Before` …) – the harness does not use JUnit 5 yet.
+Use JUnit 5 (`org.junit.jupiter.api.Test`, `@BeforeEach` …), like all existing tests.
 
 Minimal test pattern:
 
@@ -152,15 +155,16 @@ Minimal test pattern:
 package org.eclipse.tycho.test.<component>;
 
 import java.util.List;
-import org.apache.maven.it.Verifier;
+
 import org.eclipse.tycho.test.AbstractTychoIntegrationTest;
-import org.junit.Test;
+import org.eclipse.tycho.test.verifier.Verifier;
+import org.junit.jupiter.api.Test;
 
 public class <TestClass> extends AbstractTychoIntegrationTest {
 
     @Test
     public void test() throws Exception {
-        Verifier verifier = getVerifier("<project-folder-name>", false);
+        Verifier verifier = getVerifier("<project-folder-name>", true);
         verifier.executeGoals(List.of("verify"));
         verifier.verifyErrorFreeLog();
     }
@@ -171,12 +175,26 @@ public class <TestClass> extends AbstractTychoIntegrationTest {
 - `projectFolder` – subdirectory name inside `tycho-its/projects/`
 - `setTargetPlatform` – pass `true` if the project needs a p2 repository target platform; pass `false` for pure Maven builds
 
+#### Target platform and dependencies
+
+Every unit a test needs is downloaded, so keep the target platform shared and the requirements small:
+- Use the target platform the test harness manages: reference `${target-platform}` as in the pom above and pass
+  `setTargetPlatform = true`. Don't hardcode a release train URL such as `https://download.eclipse.org/releases/latest`
+  or `.../releases/2023-09/`: the harness's platform is shared by all tests and moves forward with Tycho. Pin an older
+  release only when the test is about the behaviour with that release.
+- Pass `false` when the project needs no p2 repository, e.g. when it builds only from reactor bundles or plain Maven
+  dependencies.
+- Require only what the code under test uses. Don't require features like `org.eclipse.sdk` or `org.eclipse.platform`,
+  products or p2-installed test runtimes unless the test is about them.
+- For test bundles, prefer the test artifacts themselves, e.g. require `org.junit.jupiter.api` rather than a feature
+  that contains it, and use `useUIHarness` only to test UI behaviour.
+
 ### 3. Useful assertions
 
-The `Verifier` class from `maven-verifier` and helpers in `AbstractTychoIntegrationTest` provide:
+The `Verifier` class and helpers in `AbstractTychoIntegrationTest` provide:
 
 ```java
-// Build succeeded with no [ERROR] lines
+// Build succeeded with no [ERROR] lines; reports the first error with the lines that follow it
 verifier.verifyErrorFreeLog();
 
 // A specific text appeared in the log
@@ -187,20 +205,22 @@ verifier.verifyFilePresent("target/my-artifact-1.0.0.jar");
 
 // File-pattern helpers from AbstractTychoIntegrationTest
 File[] jars = assertFileExists(new File(verifier.getBasedir()), "target/*.jar");
-
-// No [ERROR] lines (strict version that includes stack traces)
-verifyErrorFreeLog(verifier);
 ```
 
 ### 4. Test a build that is expected to fail
 
+A failing build makes `executeGoal`/`executeGoals` throw a `VerificationException`, so expect it with
+`assertThrows` and then check the log for the expected error:
+
 ```java
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import org.eclipse.tycho.test.verifier.VerificationException;
+
 @Test
 public void testExpectedFailure() throws Exception {
     Verifier verifier = getVerifier("my.failing.project", false);
-    verifier.executeGoals(List.of("verify"));
-    verifier.verifyTextInLog("BUILD FAILURE");
-    // or check for a specific error message:
+    assertThrows(VerificationException.class, () -> verifier.executeGoals(List.of("verify")));
     verifier.verifyTextInLog("Expected error text");
 }
 ```
