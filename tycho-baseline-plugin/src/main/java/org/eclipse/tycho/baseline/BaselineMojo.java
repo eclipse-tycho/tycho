@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2022 Christoph Läubrich and others.
+ * Copyright (c) 2022, 2026 Christoph Läubrich and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -26,7 +26,6 @@ import org.apache.maven.model.Repository;
 import org.apache.maven.plugin.AbstractMojo;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
-import org.apache.maven.plugins.annotations.Component;
 import org.apache.maven.plugins.annotations.LifecyclePhase;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
@@ -109,18 +108,18 @@ public class BaselineMojo extends AbstractMojo implements BaselineContext {
 	@Parameter(property = "tycho.baseline.increment", defaultValue = "1")
 	private int increment = 1;
 
-	@Component
+	@Inject
 	protected TychoProjectManager projectManager;
-	@Component
+	@Inject
 	private Logger logger;
 
-	@Component
+	@Inject
 	private Map<String, ArtifactBaselineComparator> comparators;
 
-	@Component
+	@Inject
 	BuildContext buildContext;
 
-	@Component
+	@Inject
 	private BundleReader bundleReader;
 
 	private ThreadLocal<IArtifactRepository> contextArtifactRepository = new ThreadLocal<>();
