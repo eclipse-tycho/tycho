@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2010, 2025 Sonatype Inc. and others.
+ * Copyright (c) 2010, 2026 Sonatype Inc. and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -22,8 +22,9 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
+import javax.inject.Inject;
+
 import org.apache.maven.artifact.repository.ArtifactRepository;
-import org.apache.maven.plugins.annotations.Component;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
 import org.eclipse.tycho.ArtifactType;
@@ -52,7 +53,7 @@ public class UpdateProductMojo extends AbstractUpdateMojo {
     @Parameter()
     private String executionEnvironment;
 
-    @Component
+    @Inject
     private P2ResolverFactory factory;
 
     String getExecutionEnvironment() {

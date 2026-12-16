@@ -25,7 +25,6 @@ import org.apache.maven.plugin.AbstractMojo;
 import org.apache.maven.plugin.MojoExecution;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
-import org.apache.maven.plugins.annotations.Component;
 import org.apache.maven.plugins.annotations.LifecyclePhase;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
@@ -123,7 +122,7 @@ public class CompareWithBaselineMojo extends AbstractMojo {
      */
     @Parameter(defaultValue = BytesArtifactComparator.HINT)
     private String comparator;
-    @Component(role = ArtifactComparator.class)
+    @Inject
     protected Map<String, ArtifactComparator> artifactComparators;
 
     @Override

@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2008, 2025 Sonatype Inc. and others.
+ * Copyright (c) 2008, 2026 Sonatype Inc. and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -27,7 +27,6 @@ import org.apache.maven.model.Repository;
 import org.apache.maven.plugin.AbstractMojo;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
-import org.apache.maven.plugins.annotations.Component;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
 import org.apache.maven.project.MavenProject;
@@ -138,13 +137,13 @@ public class P2MetadataMojo extends AbstractMojo {
     @Parameter(property = "tycho.generateDownloadStatsProperty", defaultValue = "false")
     private boolean generateDownloadStatsProperty;
 
-    @Component
+    @Inject
     private BaselineValidator baselineValidator;
 
     @Parameter(property = "tycho.generateChecksums", defaultValue = "true")
     private boolean generateChecksums;
 
-    @Component
+    @Inject
     private IProvisioningAgent agent;
 
     @Parameter(defaultValue = "false")
