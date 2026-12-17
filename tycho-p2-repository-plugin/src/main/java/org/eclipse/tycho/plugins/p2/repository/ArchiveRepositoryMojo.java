@@ -17,10 +17,12 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.attribute.FileTime;
 
+import javax.inject.Inject;
+import javax.inject.Named;
+
 import org.apache.maven.archiver.MavenArchiver;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
-import org.apache.maven.plugins.annotations.Component;
 import org.apache.maven.plugins.annotations.LifecyclePhase;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
@@ -38,7 +40,8 @@ import org.eclipse.tycho.ReproducibleUtils;
 @Mojo(name = "archive-repository", defaultPhase = LifecyclePhase.PACKAGE, threadSafe = true)
 public final class ArchiveRepositoryMojo extends AbstractRepositoryMojo {
 
-    @Component(role = Archiver.class, hint = "zip")
+    @Inject
+    @Named("zip")
     private Archiver inflater;
 
     /**
@@ -64,7 +67,7 @@ public final class ArchiveRepositoryMojo extends AbstractRepositoryMojo {
     @Parameter(defaultValue = "${project.build.outputTimestamp}")
     private String outputTimestamp;
 
-    @Component
+    @Inject
     private FileLockService fileLockService;
 
     @Override

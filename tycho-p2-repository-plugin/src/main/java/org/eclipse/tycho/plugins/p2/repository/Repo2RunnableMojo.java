@@ -2,10 +2,11 @@ package org.eclipse.tycho.plugins.p2.repository;
 
 import java.net.URISyntaxException;
 
+import javax.inject.Inject;
+
 import org.apache.maven.plugin.AbstractMojo;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
-import org.apache.maven.plugins.annotations.Component;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
 import org.codehaus.plexus.logging.Logger;
@@ -22,9 +23,9 @@ import org.eclipse.tycho.p2tools.copiedfromp2.RepositoryDescriptor;
 @Mojo(name = "repo-to-runnable")
 public class Repo2RunnableMojo extends AbstractMojo {
 
-    @Component
+    @Inject
     private IProvisioningAgent agent;
-    @Component
+    @Inject
     private Logger logger;
     @Parameter
     private boolean createFragments;
