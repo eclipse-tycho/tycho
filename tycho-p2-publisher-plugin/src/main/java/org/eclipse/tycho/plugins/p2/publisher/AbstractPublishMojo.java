@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2010, 2015 SAP SE and others.
+ * Copyright (c) 2010, 2026 SAP SE and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -14,9 +14,10 @@ package org.eclipse.tycho.plugins.p2.publisher;
 
 import java.util.Collection;
 
+import javax.inject.Inject;
+
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
-import org.apache.maven.plugins.annotations.Component;
 import org.eclipse.tycho.DependencySeed;
 import org.eclipse.tycho.core.maven.AbstractP2Mojo;
 import org.eclipse.tycho.p2.tools.publisher.facade.PublisherServiceFactory;
@@ -25,10 +26,10 @@ import org.eclipse.tycho.p2tools.RepositoryReferenceTool;
 public abstract class AbstractPublishMojo extends AbstractP2Mojo {
     private static final Object LOCK = new Object();
 
-    @Component
+    @Inject
     private RepositoryReferenceTool repositoryReferenceTool;
 
-    @Component()
+    @Inject
     PublisherServiceFactory publisherServiceFactory;
 
     @Override
