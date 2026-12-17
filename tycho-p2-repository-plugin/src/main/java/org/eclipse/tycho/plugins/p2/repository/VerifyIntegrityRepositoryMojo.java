@@ -21,8 +21,6 @@ import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
 import org.apache.maven.plugins.annotations.LifecyclePhase;
 import org.apache.maven.plugins.annotations.Mojo;
-import org.codehaus.plexus.logging.LogEnabled;
-import org.codehaus.plexus.logging.Logger;
 import org.eclipse.tycho.core.VerifierService;
 import org.eclipse.tycho.core.maven.AbstractP2Mojo;
 import org.eclipse.tycho.p2.tools.FacadeException;
@@ -34,9 +32,8 @@ import org.eclipse.tycho.p2.tools.FacadeException;
  * 
  */
 @Mojo(name = "verify-repository", defaultPhase = LifecyclePhase.VERIFY, threadSafe = true)
-public class VerifyIntegrityRepositoryMojo extends AbstractP2Mojo implements LogEnabled {
+public class VerifyIntegrityRepositoryMojo extends AbstractP2Mojo {
     private static final Object LOCK = new Object();
-    private Logger logger;
 
     @Inject
     VerifierService verifier;
@@ -45,7 +42,7 @@ public class VerifyIntegrityRepositoryMojo extends AbstractP2Mojo implements Log
     public void execute() throws MojoExecutionException, MojoFailureException {
         synchronized (LOCK) {
             File repositoryDir = getBuildDirectory().getChild("repository");
-            logger.info("Verifying p2 repositories in " + repositoryDir);
+            getLog().info("Verifying p2 repositories in " + repositoryDir);
             URI repositoryUri = repositoryDir.toURI();
             try {
                 if (!verifier.verify(repositoryUri, repositoryUri, getBuildDirectory())) {
@@ -55,10 +52,5 @@ public class VerifyIntegrityRepositoryMojo extends AbstractP2Mojo implements Log
                 throw new MojoExecutionException("Verification failed", e);
             }
         }
-    }
-
-    @Override
-    public void enableLogging(Logger logger) {
-        this.logger = logger;
     }
 }
