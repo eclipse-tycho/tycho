@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2011 SAP SE and others.
+ * Copyright (c) 2011, 2026 SAP SE and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -15,9 +15,10 @@ package org.eclipse.tycho.plugins.p2.repository;
 import java.io.File;
 import java.net.URI;
 
+import javax.inject.Inject;
+
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
-import org.apache.maven.plugins.annotations.Component;
 import org.apache.maven.plugins.annotations.LifecyclePhase;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.codehaus.plexus.logging.LogEnabled;
@@ -37,7 +38,7 @@ public class VerifyIntegrityRepositoryMojo extends AbstractP2Mojo implements Log
     private static final Object LOCK = new Object();
     private Logger logger;
 
-    @Component
+    @Inject
     VerifierService verifier;
 
     @Override

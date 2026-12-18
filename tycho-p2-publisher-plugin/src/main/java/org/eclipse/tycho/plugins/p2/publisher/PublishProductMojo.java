@@ -1,5 +1,5 @@
 /*******************************************************************************
- * Copyright (c) 2010, 2020 SAP SE and others.
+ * Copyright (c) 2010, 2026 SAP SE and others.
  * This program and the accompanying materials
  * are made available under the terms of the Eclipse Public License 2.0
  * which accompanies this distribution, and is available at
@@ -28,9 +28,11 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
 
+import javax.inject.Inject;
+import javax.inject.Named;
+
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
-import org.apache.maven.plugins.annotations.Component;
 import org.apache.maven.plugins.annotations.LifecyclePhase;
 import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
@@ -49,7 +51,6 @@ import org.eclipse.tycho.DependencyArtifacts;
 import org.eclipse.tycho.DependencySeed;
 import org.eclipse.tycho.FileLockService;
 import org.eclipse.tycho.Interpolator;
-import org.eclipse.tycho.PackagingType;
 import org.eclipse.tycho.PlatformPropertiesUtils;
 import org.eclipse.tycho.ReactorProject;
 import org.eclipse.tycho.TargetEnvironment;
@@ -84,16 +85,17 @@ public final class PublishProductMojo extends AbstractPublishMojo {
      */
     private static final String FLAVOR = "tooling";
 
-    @Component(role = UnArchiver.class, hint = "zip")
+    @Inject
+    @Named("zip")
     private UnArchiver deflater;
 
-    @Component
+    @Inject
     private FileLockService fileLockService;
 
-    @Component(role = TychoProject.class, hint = PackagingType.TYPE_ECLIPSE_REPOSITORY)
+    @Inject
     private EclipseRepositoryProject eclipseRepositoryProject;
 
-    @Component
+    @Inject
     private ReactorRepositoryManager reactorRepoManager;
 
     /**
