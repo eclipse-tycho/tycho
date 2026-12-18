@@ -36,13 +36,13 @@ import javax.inject.Singleton;
 
 import org.apache.maven.model.Resource;
 import org.apache.maven.project.MavenProject;
-import org.codehaus.plexus.logging.AbstractLogEnabled;
+import org.codehaus.plexus.logging.Logger;
 import org.eclipse.tycho.FileLockService;
 import org.eclipse.tycho.TychoConstants;
 
 @Named
 @Singleton
-public class DefaultBundleReader extends AbstractLogEnabled implements BundleReader {
+public class DefaultBundleReader implements BundleReader {
 
     private static final long LOCK_TIMEOUT = Long.getLong("tycho.bundlereader.lock.timeout", 5 * 60 * 1000L);
     private final Map<String, OsgiManifest> manifestCache = new HashMap<>();
@@ -52,6 +52,9 @@ public class DefaultBundleReader extends AbstractLogEnabled implements BundleRea
 
     @Inject
     private FileLockService fileLockService;
+
+    @Inject
+    private Logger logger;
 
     @Override
     public OsgiManifest loadManifest(File bundleLocation) {
@@ -169,7 +172,7 @@ public class DefaultBundleReader extends AbstractLogEnabled implements BundleRea
     @Override
     public File getEntry(File bundleLocation, String path) {
         if (path.startsWith("external:")) {
-            getLogger().warn("Ignoring Bundle-ClassPath entry '" + path + "' of bundle " + bundleLocation);
+            logger.warn("Ignoring Bundle-ClassPath entry '" + path + "' of bundle " + bundleLocation);
             return null;
         }
         final Optional<File> result;
@@ -205,7 +208,7 @@ public class DefaultBundleReader extends AbstractLogEnabled implements BundleRea
         if (result.isPresent()) {
             return result.get();
         } else {
-            getLogger().warn("Bundle-ClassPath entry " + path + " does not exist in " + bundleLocation);
+            logger.warn("Bundle-ClassPath entry " + path + " does not exist in " + bundleLocation);
             return null;
         }
     }
