@@ -18,7 +18,6 @@ import java.io.InputStream;
 import java.io.Reader;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Map;
 import java.util.Properties;
 
 import javax.inject.Inject;
@@ -26,7 +25,6 @@ import javax.inject.Named;
 import javax.inject.Singleton;
 
 import org.apache.maven.execution.MavenSession;
-import org.apache.maven.lifecycle.Lifecycle;
 import org.apache.maven.model.Build;
 import org.apache.maven.model.Model;
 import org.apache.maven.model.Plugin;
@@ -51,8 +49,6 @@ import aQute.bnd.build.Workspace;
 public class BndProjectMapping extends AbstractTychoMapping {
 
 	private static final String TYCHO_BND_PLUGIN = "tycho-bnd-plugin";
-	@Inject
-	private Map<String, Lifecycle> lifecycles;
 
 	@Inject
 	private LegacySupport legacySupport;

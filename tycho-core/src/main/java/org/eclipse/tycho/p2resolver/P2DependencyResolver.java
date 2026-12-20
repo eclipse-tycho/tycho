@@ -41,7 +41,6 @@ import org.apache.maven.artifact.repository.ArtifactRepository;
 import org.apache.maven.execution.MavenSession;
 import org.apache.maven.plugin.LegacySupport;
 import org.apache.maven.project.MavenProject;
-import org.codehaus.plexus.PlexusContainer;
 import org.codehaus.plexus.logging.Logger;
 import org.eclipse.aether.resolution.ArtifactResolutionException;
 import org.eclipse.equinox.p2.metadata.IInstallableUnit;
@@ -87,12 +86,10 @@ import org.eclipse.tycho.core.resolver.shared.PomDependencies;
 import org.eclipse.tycho.helper.PluginRealmHelper;
 import org.eclipse.tycho.p2.metadata.DependencyMetadataGenerator;
 import org.eclipse.tycho.p2.metadata.PublisherOptions;
-import org.eclipse.tycho.p2.repository.LocalRepositoryP2Indices;
 import org.eclipse.tycho.p2.target.facade.PomDependencyCollector;
 import org.eclipse.tycho.p2.target.facade.TargetPlatformConfigurationStub;
 import org.eclipse.tycho.p2.target.facade.TargetPlatformFactory;
 import org.eclipse.tycho.p2maven.repository.P2ArtifactRepositoryLayout;
-import org.eclipse.tycho.repository.registry.facade.ReactorRepositoryManager;
 import org.eclipse.tycho.resolver.P2MetadataProvider;
 import org.eclipse.tycho.targetplatform.TargetDefinitionFile;
 import org.eclipse.tycho.targetplatform.TargetPlatformArtifactResolver;
@@ -111,9 +108,6 @@ public class P2DependencyResolver implements DependencyResolver {
     private TychoProjectManager projectManager;
 
     @Inject
-    private PlexusContainer plexus;
-
-    @Inject
     private PluginRealmHelper pluginRealmHelper;
 
     @Inject
@@ -125,12 +119,6 @@ public class P2DependencyResolver implements DependencyResolver {
     @Inject
     @Named(DependencyMetadataGenerator.DEPENDENCY_ONLY)
     private DependencyMetadataGenerator generator;
-
-    @Inject
-    private ReactorRepositoryManager reactorRepositoryManager;
-
-    @Inject
-    private LocalRepositoryP2Indices p2index;
 
     @Inject
     private BuildPropertiesParser buildPropertiesParser;
@@ -428,8 +416,7 @@ public class P2DependencyResolver implements DependencyResolver {
             descriptorMapping = null;
         }
         MavenDependencyInjector.injectMavenDependencies(project, dependencyArtifacts, testDependencyArtifacts,
-                bundleReader, descriptorMapping, logger,
-                buildPropertiesParser, configuration);
+                bundleReader, descriptorMapping, logger, buildPropertiesParser, configuration);
     }
 
     private MavenDependencyDescriptor resolveDescriptorWithValidation(MavenProject project, Logger logger,

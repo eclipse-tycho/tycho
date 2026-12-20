@@ -20,14 +20,12 @@ import static org.mockito.Mockito.when;
 
 import java.io.File;
 
-import org.apache.maven.plugin.testing.SilentLog;
 import org.eclipse.tycho.ArtifactKey;
 import org.eclipse.tycho.DefaultArtifactKey;
 import org.eclipse.tycho.TargetPlatform;
 import org.eclipse.tycho.model.Feature;
 import org.eclipse.tycho.model.FeatureRef;
 import org.eclipse.tycho.model.PluginRef;
-import org.eclipse.tycho.test.util.NoopFileLockService;
 import org.eclipse.tycho.testing.TestUtil;
 import org.hamcrest.Description;
 import org.hamcrest.Matcher;
@@ -51,7 +49,7 @@ public class FeatureXmlTransformerTest {
 
     @Test
     public void testExpandReferences() throws Exception {
-        subject = new DefaultFeatureXmlTransformer(new SilentLog(), new NoopFileLockService());
+        subject = new DefaultFeatureXmlTransformer();
         Feature feature = Feature
                 .read(new File(TestUtil.getBasedir("projects/featureXmlVersionExpansion/"), "feature.xml"));
 

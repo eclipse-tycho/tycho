@@ -39,7 +39,6 @@ import org.eclipse.tycho.core.TychoProjectManager;
 import org.eclipse.tycho.core.ee.impl.StandardEEResolutionHints;
 import org.eclipse.tycho.core.resolver.shared.IncludeSourceMode;
 import org.eclipse.tycho.core.resolver.shared.ReferencedRepositoryMode;
-import org.eclipse.tycho.p2maven.repository.P2RepositoryManager;
 import org.eclipse.tycho.p2resolver.TargetDefinitionResolverService;
 import org.eclipse.tycho.targetplatform.TargetDefinition;
 import org.eclipse.tycho.targetplatform.TargetDefinitionContent;
@@ -65,9 +64,6 @@ public class UsageMojo extends AbstractMojo {
 
     @Parameter(defaultValue = "${session}", readonly = true)
     private MavenSession mavenSession;
-
-    @Inject
-    private P2RepositoryManager repositoryManager;
 
     @Inject
     private TargetDefinitionResolverService definitionResolverService;
