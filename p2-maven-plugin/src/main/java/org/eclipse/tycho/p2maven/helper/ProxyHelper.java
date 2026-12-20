@@ -19,14 +19,12 @@ import java.net.Proxy;
 import java.net.Proxy.Type;
 import java.net.URI;
 
-import javax.annotation.PostConstruct;
 import javax.inject.Inject;
 import javax.inject.Named;
 import javax.inject.Singleton;
 
 import org.apache.maven.execution.MavenSession;
 import org.apache.maven.plugin.LegacySupport;
-import org.codehaus.plexus.logging.Logger;
 import org.eclipse.aether.RepositorySystemSession;
 import org.eclipse.aether.repository.Authentication;
 import org.eclipse.aether.repository.AuthenticationContext;
@@ -38,17 +36,12 @@ import org.eclipse.tycho.p2maven.repository.P2ArtifactRepositoryLayout;
 public class ProxyHelper {
 
 	@Inject
-	protected Logger logger;
-	@Inject
-	protected LegacySupport context;
-
-	@Inject
 	protected SettingsDecrypterHelper decrypter;
 
 	private RepositorySystemSession repositorySession;
 
-	@PostConstruct
-	public void initialize() {
+	@Inject
+	public ProxyHelper(LegacySupport context) {
 		MavenSession session = context.getSession();
 		if (session != null) {
 			repositorySession = session.getRepositorySession();

@@ -15,7 +15,6 @@ package org.eclipse.tycho.p2maven.repository;
 
 import java.net.URI;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -25,7 +24,6 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-import javax.annotation.PostConstruct;
 import javax.inject.Inject;
 import javax.inject.Named;
 import javax.inject.Singleton;
@@ -58,8 +56,6 @@ public class DefaultMavenRepositorySettings implements MavenRepositorySettings {
 
 	@Inject
     private Logger logger;
-	@Inject
-	private LegacySupport legacySupport;
 
 	@Inject
     private SettingsDecrypterHelper decrypter;
@@ -75,10 +71,6 @@ public class DefaultMavenRepositorySettings implements MavenRepositorySettings {
 	private List<Mirror> mirrors;
 
 	private RepositorySystemSession repositorySession;
-
-    public DefaultMavenRepositorySettings() {
-        // for plexus
-    }
 
 	public DefaultMavenRepositorySettings(RepositorySystemSession repositorySystemSession) {
 		// for test
@@ -188,8 +180,8 @@ public class DefaultMavenRepositorySettings implements MavenRepositorySettings {
 		}
 	}
 
-	@PostConstruct
-	public void initialize() {
+	@Inject
+	public DefaultMavenRepositorySettings(LegacySupport legacySupport) {
 		MavenSession session = legacySupport.getSession();
 		if (session != null) {
 			settings = session.getSettings();
@@ -197,7 +189,7 @@ public class DefaultMavenRepositorySettings implements MavenRepositorySettings {
 			repositorySession = session.getRepositorySession();
 		} else {
 			settings = new Settings();
-			mirrors = Collections.emptyList();
+			mirrors = List.of();
 		}
 	}
 
