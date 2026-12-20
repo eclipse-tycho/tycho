@@ -18,6 +18,8 @@ package org.eclipse.tycho.core.maven;
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.IOException;
+import java.lang.annotation.Annotation;
+import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -212,6 +214,10 @@ public class TychoMavenLifecycleParticipant extends AbstractMavenLifecyclePartic
         }
     }
 
+    private final List<Class<? extends Annotation>> postConstruct = List.of( // do not keep references to classes forever
+            javax.annotation.PostConstruct.class, //
+            org.eclipse.sisu.PostConstruct.class);
+
     @Override
     public void afterSessionEnd(MavenSession session) throws MavenExecutionException {
         buildListeners.notifyBuildEnd(session);
@@ -221,10 +227,12 @@ public class TychoMavenLifecycleParticipant extends AbstractMavenLifecyclePartic
                 // do not use plexus.dispose() as this only works once and we
                 // want to reuse the factory multiple times but make sure the
                 // equinox framework is fully recreated
-                if (factory instanceof org.codehaus.plexus.personality.plexus.lifecycle.phase.Disposable disposable) {
-                    disposable.dispose(); //TODO: How to do that with JSR330 annotations? Scan all methods?
+                List<Method> diposeMethods = Arrays.stream(factory.getClass().getMethods())
+                        .filter(m -> postConstruct.stream().anyMatch(m::isAnnotationPresent)).toList();
+                for (Method method : diposeMethods) {
+                    method.invoke(factory);
                 }
-            } catch (ComponentLookupException e) {
+            } catch (ComponentLookupException | ReflectiveOperationException e) {
                 throw new MavenExecutionException(e.getMessage(), e);
             }
         }

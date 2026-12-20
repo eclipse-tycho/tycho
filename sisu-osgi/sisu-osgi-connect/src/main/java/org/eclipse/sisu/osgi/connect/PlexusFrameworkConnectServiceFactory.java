@@ -43,14 +43,12 @@ import javax.inject.Singleton;
 import org.apache.commons.io.FileUtils;
 import org.codehaus.plexus.classworlds.realm.ClassRealm;
 import org.codehaus.plexus.logging.Logger;
-import org.codehaus.plexus.personality.plexus.lifecycle.phase.Disposable;
-import org.codehaus.plexus.personality.plexus.lifecycle.phase.Initializable;
-import org.codehaus.plexus.personality.plexus.lifecycle.phase.InitializationException;
 import org.codehaus.plexus.util.StringUtils;
 import org.eclipse.core.runtime.IConfigurationElement;
 import org.eclipse.core.runtime.IExtension;
 import org.eclipse.core.runtime.IExtensionPoint;
 import org.eclipse.core.runtime.IExtensionRegistry;
+import org.eclipse.sisu.PreDestroy;
 import org.eclipse.sisu.equinox.EquinoxServiceFactory;
 import org.eclipse.sisu.equinox.embedder.EquinoxLifecycleListener;
 import org.osgi.framework.Bundle;
@@ -75,12 +73,11 @@ import org.osgi.util.tracker.ServiceTracker;
  */
 @Named("connect")
 @Singleton
-public class PlexusFrameworkConnectServiceFactory implements Initializable, Disposable, EquinoxServiceFactory {
+public class PlexusFrameworkConnectServiceFactory implements EquinoxServiceFactory {
 
 	private static final StackWalker WALKER = StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE);
 
-	@Inject
-	private Logger log;
+	private final Logger log;
 
 	private static final Map<ClassRealm, PlexusConnectFramework> frameworkMap = new HashMap<>();
 
@@ -91,8 +88,11 @@ public class PlexusFrameworkConnectServiceFactory implements Initializable, Disp
 
 	private final String name;
 
-	public PlexusFrameworkConnectServiceFactory() {
+	@Inject
+	public PlexusFrameworkConnectServiceFactory(Logger log) {
 		name = getName(getClass().getClassLoader());
+		this.log = log;
+		log.debug("Init instance " + this + " [" + getClass().getClassLoader() + "]");
 	}
 
 	protected String getName(ClassLoader classLoader) {
@@ -386,7 +386,7 @@ public class PlexusFrameworkConnectServiceFactory implements Initializable, Disp
 		};
 	}
 
-	@Override
+	@PreDestroy
 	public void dispose() {
 		frameworkMap.values().removeIf(connect -> {
 			if (connect.factory != this) {
@@ -422,11 +422,6 @@ public class PlexusFrameworkConnectServiceFactory implements Initializable, Disp
 			}
 			return true;
 		});
-	}
-
-	@Override
-	public void initialize() throws InitializationException {
-		log.debug("Init instance " + this + " [" + getClass().getClassLoader() + "]");
 	}
 
 	@Override
