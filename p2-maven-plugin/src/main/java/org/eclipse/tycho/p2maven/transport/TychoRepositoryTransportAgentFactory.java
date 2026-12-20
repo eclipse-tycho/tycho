@@ -14,7 +14,6 @@ package org.eclipse.tycho.p2maven.transport;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 
-import javax.annotation.PostConstruct;
 import javax.inject.Inject;
 import javax.inject.Named;
 import javax.inject.Singleton;
@@ -54,11 +53,5 @@ public class TychoRepositoryTransportAgentFactory implements IAgentServiceFactor
 		}
 		return repositoryTransport;
     }
-
-	@PostConstruct
-	public void initialize() {
-
-
-	}
 
 }

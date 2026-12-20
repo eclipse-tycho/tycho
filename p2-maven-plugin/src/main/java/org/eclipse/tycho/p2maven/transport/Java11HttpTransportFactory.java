@@ -39,7 +39,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
-import javax.annotation.PostConstruct;
 import javax.inject.Inject;
 import javax.inject.Named;
 import javax.inject.Singleton;
@@ -303,8 +302,7 @@ public class Java11HttpTransportFactory implements HttpTransportFactory {
 		}
 	}
 
-	@PostConstruct
-	public void initialize() {
+	public Java11HttpTransportFactory() {
 		ProxySelector proxySelector = new ProxySelector() {
 
 			@Override

@@ -14,7 +14,6 @@ package org.eclipse.tycho.p2maven.transport;
 
 import java.io.File;
 
-import javax.annotation.PostConstruct;
 import javax.inject.Inject;
 import javax.inject.Named;
 import javax.inject.Singleton;
@@ -34,12 +33,10 @@ public class DefaultTransportCacheConfig implements TransportCacheConfig {
 	private boolean update;
 	private boolean interactive;
 
-	@Inject
-	private LegacySupport legacySupport;
 	private File cacheLocation;
 
-	@PostConstruct
-	public void initialize() {
+	@Inject
+	public DefaultTransportCacheConfig(LegacySupport legacySupport) {
 		File repoDir;
 		MavenSession session = legacySupport.getSession();
 		if (session == null) {

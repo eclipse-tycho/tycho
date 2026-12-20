@@ -22,8 +22,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 import javax.inject.Inject;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.eclipse.tycho.test.util.TychoPlexusExtension;
+
 import org.codehaus.plexus.PlexusContainer;
 import org.codehaus.plexus.personality.plexus.lifecycle.phase.InitializationException;
 import org.eclipse.equinox.p2.core.IProvisioningAgent;
@@ -36,9 +35,11 @@ import org.eclipse.tycho.core.test.utils.ResourceUtil;
 import org.eclipse.tycho.p2maven.repository.DefaultMavenRepositorySettings;
 import org.eclipse.tycho.test.util.HttpServer;
 import org.eclipse.tycho.test.util.LogVerifier;
+import org.eclipse.tycho.test.util.TychoPlexusExtension;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.extension.RegisterExtension;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.junit.jupiter.api.io.TempDir;
 
 @ExtendWith(TychoPlexusExtension.class)
@@ -112,7 +113,6 @@ public class RemoteAgentMavenMirrorsTest {
     private void prepareMavenMirrorConfiguration(String id, URI mirrorUrl) throws InitializationException {
         DefaultMavenRepositorySettings mavenRepositorySettings = (DefaultMavenRepositorySettings) subject
                 .getService(IRepositoryIdManager.class).getSettings();
-        mavenRepositorySettings.initialize();
         mavenRepositorySettings.addMirror(id, mirrorUrl);
     }
 
