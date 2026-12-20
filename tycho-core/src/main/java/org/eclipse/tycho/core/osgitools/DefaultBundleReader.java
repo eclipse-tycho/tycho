@@ -162,6 +162,15 @@ public class DefaultBundleReader extends AbstractLogEnabled implements BundleRea
         return OsgiManifest.parse(new FileInputStream(manifestFile), manifestFile.getAbsolutePath());
     }
 
+    /**
+     * Clears the manifests and extracted entries cached during the build. Must be called when the
+     * build ends, so that the next build in the same JVM (e.g. the Maven Daemon) reads them again.
+     */
+    public void clearCache() {
+        manifestCache.clear();
+        extractedFiles.clear();
+    }
+
     public void setCacheLocation(File basedir) {
         this.cacheDir = basedir;
     }

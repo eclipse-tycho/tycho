@@ -28,11 +28,10 @@ import java.util.stream.Stream;
 
 import javax.inject.Inject;
 import javax.inject.Named;
+import javax.inject.Singleton;
 
-import org.apache.maven.SessionScoped;
 import org.apache.maven.artifact.Artifact;
 import org.apache.maven.execution.MavenSession;
-import org.apache.maven.plugin.LegacySupport;
 import org.apache.maven.project.MavenProject;
 import org.apache.maven.project.artifact.ProjectArtifact;
 import org.apache.maven.toolchain.ToolchainManager;
@@ -68,6 +67,7 @@ import org.eclipse.tycho.core.resolver.shared.IncludeSourceMode;
 import org.eclipse.tycho.core.resolver.target.ArtifactTypeHelper;
 import org.eclipse.tycho.helper.PluginRealmHelper;
 import org.eclipse.tycho.model.project.EclipseProject;
+import org.eclipse.tycho.p2maven.helper.MavenSessionHelper;
 import org.eclipse.tycho.p2maven.tmp.BundlesAction;
 import org.eclipse.tycho.targetplatform.TargetDefinition;
 import org.osgi.framework.Constants;
@@ -80,7 +80,7 @@ import org.osgi.resource.Namespace;
 import aQute.bnd.osgi.Processor;
 
 @Named
-@SessionScoped
+@Singleton
 public class TychoProjectManager {
 
     static final String CTX_TARGET_PLATFORM_CONFIGURATION = "TychoProjectManager/targetPlatformConfiguration";
@@ -95,7 +95,7 @@ public class TychoProjectManager {
     DefaultTargetPlatformConfigurationReader configurationReader;
 
     @Inject
-    LegacySupport legacySupport;
+    MavenSessionHelper sessionHelper;
 
     @Inject
     Logger logger;
@@ -114,17 +114,11 @@ public class TychoProjectManager {
 
     private final Map<File, Optional<EclipseProject>> eclipseProjectCache = new ConcurrentHashMap<>();
 
-    private final MavenSession mavenSession;
-
-    @Inject
-    public TychoProjectManager(MavenSession mavenSession) {
-        this.mavenSession = mavenSession;
-    }
-
     public ExecutionEnvironmentConfiguration getExecutionEnvironmentConfiguration(MavenProject project) {
         ReactorProject reactorProject = DefaultReactorProject.adapt(project);
         return reactorProject.computeContextValue(TychoConstants.CTX_EXECUTION_ENVIRONMENT_CONFIGURATION, () -> {
             TargetPlatformConfiguration configuration = getTargetPlatformConfiguration(project);
+            MavenSession mavenSession = getMavenSession();
             ExecutionEnvironmentConfiguration eeConfiguration = new ExecutionEnvironmentConfigurationImpl(logger,
                     !configuration.isResolveWithEEConstraints(), toolchainManager, mavenSession);
             TychoProject tychoProject = getTychoProject(project).orElse(null);
@@ -265,9 +259,16 @@ public class TychoProjectManager {
         });
     }
 
+    /**
+     * Clears the data cached during the build. Must be called when the build ends, so that the next
+     * build in the same JVM (e.g. the Maven Daemon) reads the projects again.
+     */
+    public void clearCache() {
+        eclipseProjectCache.clear();
+    }
+
     private MavenSession getMavenSession() {
-        MavenSession session = legacySupport.getSession();
-        return session != null ? session : mavenSession;
+        return sessionHelper.getSession();
     }
 
     public Optional<Processor> getBndTychoProject(MavenProject project) {

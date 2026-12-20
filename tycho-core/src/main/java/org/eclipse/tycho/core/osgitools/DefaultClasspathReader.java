@@ -46,6 +46,14 @@ public class DefaultClasspathReader implements ClasspathReader {
 
     @PreDestroy
     public void dispose() {
+        clearCache();
+    }
+
+    /**
+     * Clears the parsed classpath files. Must be called when the build ends, so that the next build
+     * in the same JVM (e.g. the Maven Daemon) reads them again.
+     */
+    public void clearCache() {
         cache.clear();
     }
 

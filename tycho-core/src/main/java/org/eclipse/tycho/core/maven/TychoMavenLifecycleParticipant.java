@@ -62,10 +62,17 @@ import org.eclipse.tycho.build.BuildListeners;
 import org.eclipse.tycho.core.TychoProjectManager;
 import org.eclipse.tycho.core.osgitools.BundleReader;
 import org.eclipse.tycho.core.osgitools.DefaultBundleReader;
+import org.eclipse.tycho.core.osgitools.DefaultClasspathReader;
+import org.eclipse.tycho.osgi.configuration.DefaultMavenContext;
+import org.eclipse.tycho.osgi.framework.DefaultEclipseApplicationManager;
 import org.eclipse.tycho.p2maven.MavenProjectDependencyProcessor;
 import org.eclipse.tycho.p2maven.MavenProjectDependencyProcessor.ProjectDependencyClosure;
 import org.eclipse.tycho.p2maven.transport.TransportCacheConfig;
+import org.eclipse.tycho.p2resolver.DefaultTargetPlatformFactory;
+import org.eclipse.tycho.p2resolver.LocalRepositoryP2IndicesImpl;
+import org.eclipse.tycho.p2resolver.TargetDefinitionResolverService;
 import org.eclipse.tycho.resolver.TychoResolver;
+import org.eclipse.tycho.targetplatform.TargetDefinitionFile;
 import org.eclipse.tycho.version.TychoVersion;
 
 @Named("TychoMavenLifecycleListener")
@@ -108,6 +115,24 @@ public class TychoMavenLifecycleParticipant extends AbstractMavenLifecyclePartic
 
     @Inject
     TransportCacheConfig transportCacheConfig;
+
+    @Inject
+    TargetDefinitionResolverService targetDefinitionResolverService;
+
+    @Inject
+    DefaultMavenContext mavenContext;
+
+    @Inject
+    DefaultClasspathReader classpathReader;
+
+    @Inject
+    DefaultEclipseApplicationManager eclipseApplicationManager;
+
+    @Inject
+    DefaultTargetPlatformFactory targetPlatformFactory;
+
+    @Inject
+    LocalRepositoryP2IndicesImpl localRepositoryIndices;
 
     public TychoMavenLifecycleParticipant() {
         // needed for plexus
@@ -214,7 +239,11 @@ public class TychoMavenLifecycleParticipant extends AbstractMavenLifecyclePartic
 
     @Override
     public void afterSessionEnd(MavenSession session) throws MavenExecutionException {
-        buildListeners.notifyBuildEnd(session);
+        try {
+            buildListeners.notifyBuildEnd(session);
+        } finally {
+            clearCaches();
+        }
         if (plexus.hasComponent(EquinoxServiceFactory.class)) {
             try {
                 EquinoxServiceFactory factory = plexus.lookup(EquinoxServiceFactory.class);
@@ -228,6 +257,22 @@ public class TychoMavenLifecycleParticipant extends AbstractMavenLifecyclePartic
                 throw new MavenExecutionException(e.getMessage(), e);
             }
         }
+    }
+
+    /**
+     * The components are singletons that survive the build in a JVM that runs several builds (e.g.
+     * the Maven Daemon). Their caches must not leak into the next build.
+     */
+    private void clearCaches() {
+        projectManager.clearCache();
+        targetDefinitionResolverService.clearCache();
+        mavenContext.clearCache();
+        classpathReader.clearCache();
+        eclipseApplicationManager.clearCache();
+        ((DefaultBundleReader) bundleReader).clearCache();
+        TargetDefinitionFile.clearCache();
+        targetPlatformFactory.clearCache();
+        localRepositoryIndices.clearCache();
     }
 
     private void validate(List<MavenProject> projects) throws MavenExecutionException {

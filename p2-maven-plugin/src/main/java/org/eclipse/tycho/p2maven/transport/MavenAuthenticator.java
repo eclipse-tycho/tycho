@@ -38,13 +38,13 @@ import javax.inject.Named;
 import javax.inject.Singleton;
 
 import org.apache.maven.execution.MavenSession;
-import org.apache.maven.plugin.LegacySupport;
 import org.apache.maven.project.MavenProject;
 import org.codehaus.plexus.logging.Logger;
 import org.eclipse.tycho.IRepositoryIdManager;
 import org.eclipse.tycho.MavenRepositoryLocation;
 import org.eclipse.tycho.MavenRepositorySettings;
 import org.eclipse.tycho.MavenRepositorySettings.Credentials;
+import org.eclipse.tycho.p2maven.helper.MavenSessionHelper;
 import org.eclipse.tycho.p2maven.helper.ProxyHelper;
 import org.eclipse.tycho.p2maven.repository.P2ArtifactRepositoryLayout;
 
@@ -68,7 +68,7 @@ public class MavenAuthenticator extends Authenticator {
 	private static final Map<URI, List<URI>> repositoryChain = new ConcurrentHashMap<>();
 
 	@Inject
-	LegacySupport legacySupport;
+	MavenSessionHelper sessionHelper;
 
 	@Inject
 	ProxyHelper proxyHelper;
@@ -81,8 +81,6 @@ public class MavenAuthenticator extends Authenticator {
 
 	@Inject
 	Logger log;
-
-	private List<MavenRepositoryLocation> repositoryLocations;
 
 	public Credentials getServerCredentials(URI requestUri) {
 		Stack<URI> stack = locationStack.get();
@@ -204,26 +202,20 @@ public class MavenAuthenticator extends Authenticator {
 		log.debug("Exit loading repository " + pop);
 	}
 
-	private synchronized List<MavenRepositoryLocation> getRepositoryLocations() {
-		if (repositoryLocations == null) {
-			MavenSession session = legacySupport.getSession();
-			if (session == null) {
-				return List.of();
-			} else {
-				List<MavenProject> projects = Objects.requireNonNullElse(session.getProjects(),
-						Collections.emptyList());
-				repositoryLocations = projects.stream().map(MavenProject::getRemoteArtifactRepositories)
-						.flatMap(Collection::stream).filter(r -> r.getLayout() instanceof P2ArtifactRepositoryLayout)
-						.map(r -> {
-							try {
-								return new MavenRepositoryLocation(r.getId(), new URL(r.getUrl()).toURI());
-							} catch (MalformedURLException | URISyntaxException e) {
-								return null;
-							}
-						}).filter(Objects::nonNull).collect(Collectors.toUnmodifiableList());
-			}
+	private List<MavenRepositoryLocation> getRepositoryLocations() {
+		MavenSession session = sessionHelper.getSession();
+		if (session == null) {
+			return List.of();
 		}
-		return repositoryLocations;
+		List<MavenProject> projects = Objects.requireNonNullElse(session.getProjects(), Collections.emptyList());
+		return projects.stream().map(MavenProject::getRemoteArtifactRepositories).flatMap(Collection::stream)
+				.filter(r -> r.getLayout() instanceof P2ArtifactRepositoryLayout).map(r -> {
+					try {
+						return new MavenRepositoryLocation(r.getId(), new URL(r.getUrl()).toURI());
+					} catch (MalformedURLException | URISyntaxException e) {
+						return null;
+					}
+				}).filter(Objects::nonNull).collect(Collectors.toUnmodifiableList());
 	}
 
 }

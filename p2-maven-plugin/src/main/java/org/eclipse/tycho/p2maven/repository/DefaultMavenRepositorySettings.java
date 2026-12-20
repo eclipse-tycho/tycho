@@ -25,7 +25,6 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-import javax.annotation.PostConstruct;
 import javax.inject.Inject;
 import javax.inject.Named;
 import javax.inject.Singleton;
@@ -36,7 +35,6 @@ import org.apache.maven.artifact.repository.ArtifactRepositoryPolicy;
 import org.apache.maven.artifact.repository.MavenArtifactRepository;
 import org.apache.maven.artifact.repository.layout.ArtifactRepositoryLayout;
 import org.apache.maven.execution.MavenSession;
-import org.apache.maven.plugin.LegacySupport;
 import org.apache.maven.settings.Mirror;
 import org.apache.maven.settings.Server;
 import org.apache.maven.settings.Settings;
@@ -47,6 +45,7 @@ import org.eclipse.aether.RepositorySystemSession;
 import org.eclipse.aether.repository.RemoteRepository;
 import org.eclipse.tycho.MavenRepositoryLocation;
 import org.eclipse.tycho.MavenRepositorySettings;
+import org.eclipse.tycho.p2maven.helper.MavenSessionHelper;
 import org.eclipse.tycho.p2maven.helper.SettingsDecrypterHelper;
 
 @Named
@@ -59,7 +58,7 @@ public class DefaultMavenRepositorySettings implements MavenRepositorySettings {
 	@Inject
     private Logger logger;
 	@Inject
-	private LegacySupport legacySupport;
+	private MavenSessionHelper sessionHelper;
 
 	@Inject
     private SettingsDecrypterHelper decrypter;
@@ -70,11 +69,7 @@ public class DefaultMavenRepositorySettings implements MavenRepositorySettings {
 
 	private Map<String, URI> idToMirrorMap = new HashMap<>();
 
-	private Settings settings;
-
-	private List<Mirror> mirrors;
-
-	private RepositorySystemSession repositorySession;
+	private RepositorySystemSession testRepositorySession;
 
     public DefaultMavenRepositorySettings() {
         // for plexus
@@ -82,7 +77,7 @@ public class DefaultMavenRepositorySettings implements MavenRepositorySettings {
 
 	public DefaultMavenRepositorySettings(RepositorySystemSession repositorySystemSession) {
 		// for test
-		repositorySession = repositorySystemSession;
+		testRepositorySession = repositorySystemSession;
     }
 
     @Override
@@ -95,7 +90,7 @@ public class DefaultMavenRepositorySettings implements MavenRepositorySettings {
 		}
 		ArtifactRepository locationAsMavenRepository = new MavenArtifactRepository(location.getId(),
                 location.getURL().toString(), p2layout, P2_REPOSITORY_POLICY, P2_REPOSITORY_POLICY);
-		Mirror mirror = getTychoMirror(locationAsMavenRepository, mirrors);
+		Mirror mirror = getTychoMirror(locationAsMavenRepository, getConfiguredMirrors());
         if (mirror != null) {
             return new MavenRepositoryLocation(mirror.getId(), URI.create(mirror.getUrl()));
         }
@@ -107,6 +102,7 @@ public class DefaultMavenRepositorySettings implements MavenRepositorySettings {
 		if (location.getId() == null) {
             return null;
         }
+		Settings settings = getSettings();
 		Server serverSettings = settings.getServer(location.getId());
 		if (serverSettings == null) {
 			URI url = location.getURL();
@@ -124,6 +120,11 @@ public class DefaultMavenRepositorySettings implements MavenRepositorySettings {
         }
         return null;
     }
+
+	private Settings getSettings() {
+		MavenSession session = getSession();
+		return session != null ? session.getSettings() : new Settings();
+	}
 
 	public Stream<URI> parentPathURLs(URI uri) {
 		String originalPath = uri.getPath();
@@ -149,7 +150,7 @@ public class DefaultMavenRepositorySettings implements MavenRepositorySettings {
 
     public Mirror getTychoMirror(ArtifactRepository repository, List<Mirror> mirrors) {
         // if we find a mirror the default way (the maven way) we will use that mirror
-		Mirror mavenMirror = getMirror(repositorySession, RepositoryUtils.toRepo(repository)).orElse(null);
+		Mirror mavenMirror = getMirror(getRepositorySession(), RepositoryUtils.toRepo(repository)).orElse(null);
         if (mavenMirror != null || mirrors == null) {
             return mavenMirror;
         }
@@ -162,6 +163,14 @@ public class DefaultMavenRepositorySettings implements MavenRepositorySettings {
         }
         return null;
     }
+
+	private RepositorySystemSession getRepositorySession() {
+		if (testRepositorySession != null) {
+			return testRepositorySession;
+		}
+		MavenSession session = getSession();
+		return session != null ? session.getRepositorySession() : null;
+	}
 
     private static boolean isPrefixMirrorOf(ArtifactRepository repo, Mirror mirror) {
         boolean isMirrorOfRepoUrl = repo.getUrl() != null && repo.getUrl().startsWith(mirror.getMirrorOf());
@@ -188,22 +197,20 @@ public class DefaultMavenRepositorySettings implements MavenRepositorySettings {
 		}
 	}
 
-	@PostConstruct
-	public void initialize() {
-		MavenSession session = legacySupport.getSession();
-		if (session != null) {
-			settings = session.getSettings();
-			mirrors = session.getRequest().getMirrors();
-			repositorySession = session.getRepositorySession();
-		} else {
-			settings = new Settings();
-			mirrors = Collections.emptyList();
-		}
-	}
-
 	@Override
 	public Stream<MavenRepositoryLocation> getMirrors() {
-		return mirrors.stream().map(m -> new MavenRepositoryLocation(m.getId(), URI.create(m.getUrl())));
+		return getConfiguredMirrors().stream()
+				.map(m -> new MavenRepositoryLocation(m.getId(), URI.create(m.getUrl())));
+	}
+
+	private List<Mirror> getConfiguredMirrors() {
+		MavenSession session = getSession();
+		return session != null ? session.getRequest().getMirrors() : Collections.emptyList();
+	}
+
+	// read on each use, this component outlives the session in a long-lived JVM (e.g. Maven Daemon)
+	private MavenSession getSession() {
+		return sessionHelper != null ? sessionHelper.getSession() : null;
 	}
 
 	private static Optional<Mirror> getMirror(RepositorySystemSession session, RemoteRepository remoteRepository) {

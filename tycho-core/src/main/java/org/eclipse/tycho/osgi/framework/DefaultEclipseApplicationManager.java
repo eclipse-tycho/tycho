@@ -101,6 +101,15 @@ public class DefaultEclipseApplicationManager implements EclipseApplicationManag
         }
     }
 
+    /**
+     * Clears the target platforms and applications cached during the build. Must be called when the
+     * build ends, so that the next build in the same JVM (e.g. the Maven Daemon) creates them again.
+     */
+    public void clearCache() {
+        targetPlatformCache.clear();
+        applicationCache.clear();
+    }
+
     private static record TargetCacheKey(TargetPlatform targetPlatform, Bundles bundles, Features feature) {
 
     }
