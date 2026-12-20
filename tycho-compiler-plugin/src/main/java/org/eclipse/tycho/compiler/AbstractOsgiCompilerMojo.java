@@ -52,7 +52,6 @@ import org.apache.maven.plugins.annotations.Parameter;
 import org.apache.maven.project.MavenProject;
 import org.apache.maven.project.artifact.ProjectArtifact;
 import org.apache.maven.toolchain.ToolchainManager;
-import org.apache.maven.toolchain.ToolchainManagerPrivate;
 import org.codehaus.plexus.compiler.CompilerConfiguration;
 import org.codehaus.plexus.compiler.util.scan.InclusionScanException;
 import org.codehaus.plexus.compiler.util.scan.SimpleSourceInclusionScanner;
@@ -187,9 +186,6 @@ public abstract class AbstractOsgiCompilerMojo extends AbstractCompilerMojo impl
      */
     @Parameter(defaultValue = "SYSTEM")
     private JDKUsage useJDK;
-
-    @Inject
-    private ToolchainManagerPrivate toolChainManager;
 
     /**
      * A list of inclusion filters for the compiler.

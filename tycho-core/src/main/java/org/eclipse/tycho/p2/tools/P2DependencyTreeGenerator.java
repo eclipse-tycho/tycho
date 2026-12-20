@@ -32,7 +32,6 @@ import javax.inject.Inject;
 import javax.inject.Named;
 import javax.inject.Singleton;
 
-import org.apache.maven.plugin.LegacySupport;
 import org.apache.maven.project.MavenProject;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.equinox.p2.metadata.IInstallableUnit;
@@ -57,12 +56,10 @@ import org.eclipse.tycho.core.osgitools.DefaultReactorProject;
 @Singleton
 public final class P2DependencyTreeGenerator {
     private final TychoProjectManager projectManager;
-    private final LegacySupport legacySupport;
 
     @Inject
-    public P2DependencyTreeGenerator(TychoProjectManager projectManager, LegacySupport legacySupport) {
+    public P2DependencyTreeGenerator(TychoProjectManager projectManager) {
         this.projectManager = projectManager;
-        this.legacySupport = legacySupport;
     }
 
     /**

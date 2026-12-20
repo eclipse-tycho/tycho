@@ -20,16 +20,13 @@ import java.util.function.BinaryOperator;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import javax.inject.Inject;
 import javax.inject.Named;
 import javax.inject.Singleton;
 
 import org.apache.maven.plugin.MojoFailureException;
-import org.codehaus.plexus.logging.Logger;
 import org.eclipse.equinox.p2.metadata.Version;
 import org.eclipse.tycho.ArtifactKey;
 import org.eclipse.tycho.ArtifactType;
-import org.eclipse.tycho.FileLockService;
 import org.eclipse.tycho.IllegalArtifactReferenceException;
 import org.eclipse.tycho.TargetPlatform;
 import org.eclipse.tycho.model.Feature;
@@ -47,18 +44,7 @@ public class DefaultFeatureXmlTransformer implements FeatureXmlTransformer {
 	 */
 	private static final List<String> OBSOLETE_PLUGIN_ATTRIBUTES = List.of("unpack", "download-size", "install-size");
 
-	@Inject
-	private Logger log;
-
-	@Inject
-	private FileLockService fileLockService;
-
 	public DefaultFeatureXmlTransformer() {
-	}
-
-	public DefaultFeatureXmlTransformer(Logger log, FileLockService fileLockService) {
-		this.log = log;
-		this.fileLockService = fileLockService;
 	}
 
 	/**

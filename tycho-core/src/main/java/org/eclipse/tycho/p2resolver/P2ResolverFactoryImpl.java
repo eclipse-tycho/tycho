@@ -51,7 +51,6 @@ import org.eclipse.tycho.core.resolver.P2Resolver;
 import org.eclipse.tycho.core.resolver.P2ResolverFactory;
 import org.eclipse.tycho.core.shared.MavenContext;
 import org.eclipse.tycho.core.shared.MavenLogger;
-import org.eclipse.tycho.p2.repository.LocalRepositoryP2Indices;
 import org.eclipse.tycho.p2.target.facade.PomDependencyCollector;
 import org.eclipse.tycho.p2.target.facade.TargetPlatformFactory;
 import org.eclipse.tycho.p2maven.tmp.BundlesAction;
@@ -65,10 +64,6 @@ public class P2ResolverFactoryImpl implements P2ResolverFactory {
 
     @Inject
     private MavenContext mavenContext;
-    @Inject
-    private LocalRepositoryP2Indices localRepoIndices;
-    @Inject
-    private TargetDefinitionResolverService targetDefinitionResolverService;
     private ConcurrentMap<IInstallableUnit, Optional<Entry<IInstallableUnit, IRequiredCapability>>> hostRequirementMap = new ConcurrentHashMap<>();
 
     @Inject
@@ -183,14 +178,6 @@ public class P2ResolverFactoryImpl implements P2ResolverFactory {
 
     public void setMavenContext(MavenContext mavenContext) {
         this.mavenContext = mavenContext;
-    }
-
-    public void setLocalRepositoryIndices(LocalRepositoryP2Indices localRepoIndices) {
-        this.localRepoIndices = localRepoIndices;
-    }
-
-    public void setTargetDefinitionResolverService(TargetDefinitionResolverService targetDefinitionResolverService) {
-        this.targetDefinitionResolverService = targetDefinitionResolverService;
     }
 
     @Override
