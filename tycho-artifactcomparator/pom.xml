@@ -44,6 +44,7 @@
 		<dependency>
 			<groupId>org.codehaus.plexus</groupId>
 			<artifactId>plexus-component-annotations</artifactId>
+			<version>2.2.0</version>
 			<!-- only for the test data compared by ContentsComparatorTest -->
 			<scope>test</scope>
 		</dependency>
