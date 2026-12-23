@@ -61,7 +61,7 @@
 		<!-- copy&paste from maven/pom.xml file. I wish import scope worked in 3.0 -->
 		<commonsCompressVersion>1.28.0</commonsCompressVersion>
 		<plexusUtilsVersion>4.3.0</plexusUtilsVersion>
-		<plexusCompilerVersion>2.19.0</plexusCompilerVersion>
+		<plexusCompilerVersion>2.20.0</plexusCompilerVersion>
 		<pluginToolsVersion>3.16.0</pluginToolsVersion>
 		<jgit-version>8.0.0.202612020050-r</jgit-version>
 		<maven-version>3.10.3</maven-version>
