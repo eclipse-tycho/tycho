@@ -1,0 +1,9 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: Bundle for bnd-test excludes test
+Bundle-SymbolicName: tycho.its.surefire.bndtestexcludes
+Bundle-Version: 1.0.0
+Export-Package: org.eclipse.tycho.test.bnd.excludes
+Automatic-Module-Name: tycho.its.surefire.bndtestexcludes
+Bundle-ActivationPolicy: lazy
+Bundle-RequiredExecutionEnvironment: JavaSE-17
