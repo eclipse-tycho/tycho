@@ -387,6 +387,9 @@ public class BndTestMojo extends AbstractTestMojo {
                 runProperties.put("java.security.policy", policyFile.getAbsolutePath());
             }
         }
+        if (hasExcludes()) {
+            runProperties.put("tycho.bnd-test.excludes", quotedValue(String.join(",", getExcludes())));
+        }
         if (properties != null) {
             for (Entry<String, String> entry : properties.entrySet()) {
                 runProperties.put(entry.getKey(), quotedValue(entry.getValue()));
@@ -394,6 +397,17 @@ public class BndTestMojo extends AbstractTestMojo {
         }
         return runProperties.entrySet().stream().map(e -> e.getKey() + "=" + e.getValue())
                 .collect(Collectors.joining(","));
+    }
+
+    private boolean hasExcludes() {
+        return TESTER_JUNIT_PLATFORM.equals(tester) && !getExcludes().isEmpty();
+    }
+
+    private List<String> getExcludes() {
+        if (excludes == null) {
+            return List.of();
+        }
+        return excludes.stream().filter(e -> e != null && !e.isBlank()).map(String::trim).toList();
     }
 
     private String quotedValue(String value) {
@@ -423,6 +437,15 @@ public class BndTestMojo extends AbstractTestMojo {
                         }, () -> {
                             getLog().debug("Cannot resolve execution listener, output will be missing");
                         });
+            }
+            if (hasExcludes()) {
+                mavenBundleResolver
+                        .resolveMavenBundle(project, session, "org.eclipse.tycho",
+                                "org.eclipse.tycho.bnd.postdiscoveryfilter", TychoVersion.getTychoVersion())
+                        .ifPresentOrElse(t -> {
+                            bundles.add(t);
+                            runrequire.add("bnd.identity; id=org.eclipse.tycho.bnd.postdiscoveryfilter");
+                        }, () -> getLog().warn("Cannot resolve post discovery filter, excludes will not be applied"));
             }
         } else if (TESTER_DEFAULT.equals(tester)) {
             for (JUnitBundle key : JUnitClasspathContainerEntry.JUNIT4_PLUGINS) {

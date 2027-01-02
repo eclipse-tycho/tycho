@@ -98,6 +98,8 @@ https://github.com/eclipse-tycho/tycho/tree/main/demo/testing/tycho/samemodule
 The [tycho-surefire-plugin](https://tycho.eclipseprojects.io/doc/master/tycho-surefire-plugin/plugin-info.html) has also support for [bnd-testing](https://bnd.bndtools.org/chapters/310-testing.html),
 this is like `plugin-test` but uses the BND testing framework. There is currently no JDT/PDE equivalent but this integrates nicely with the [OSGi Testing Support](https://github.com/osgi/osgi-test) and allows to execute pre-built test-bundles.
 
+Tests can be excluded with the `excludes` parameter (e.g. `**/MyTest.java` or `**/MyTest.java#testMethod`) when using the `biz.aQute.tester.junit-platform` tester (the default).
+
 A sample snippet looks like this:
 
 ```xml

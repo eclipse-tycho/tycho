@@ -6,6 +6,18 @@ If you are reading this in the browser, then you can quickly jump to specific ve
 
 ## 6.0.0 (under development)
 
+### `bnd-test` supports `excludes`
+
+The `bnd-test` goal of `tycho-surefire-plugin` now honors the `excludes` parameter when running with the default `biz.aQute.tester.junit-platform` tester.
+Tycho registers a JUnit `PostDiscoveryFilter` (provided by the new `org.eclipse.tycho.bnd.postdiscoveryfilter` bundle, which is compatible with Java 8) that excludes matching test classes or, with a `#method` suffix, single test methods:
+
+```xml
+<excludes>
+ <exclude>**/ProblematicTest.java</exclude>
+ <exclude>**/OtherTest.java#testFlaky*</exclude>
+</excludes>
+```
+
 ### UI test harness no longer requires the IDE application bundle when a custom application is configured
 
 Previously `tycho-surefire-plugin` always added a requirement on the `org.eclipse.ui.ide.application` bundle to the test runtime when `useUIHarness` was enabled, even if a custom `application` was configured.

@@ -1,0 +1,6 @@
+Bundle-Activator: org.eclipse.tycho.bnd.postdiscoveryfilter.Activator
+Import-Package: org.junit.platform.engine.support.descriptor;version="[1.9,7)",\
+	org.junit.platform.engine;version="[1.9,7)",\
+	org.junit.platform.launcher;version="[1.9,7)",\
+	org.osgi.framework;version="[1,2)",\
+	*
